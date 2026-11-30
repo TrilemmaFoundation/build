@@ -6,6 +6,29 @@
 @import '../design/tokens.css';
 @import '../design/chrome.css';
 
+.foundation-disclosure {
+  max-width: var(--tf-width-reading);
+  margin-top: 24px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.foundation-disclosure p,
+.foundation-disclosure ul {
+  margin: 0;
+}
+
+.foundation-disclosure p + p,
+.foundation-disclosure ul {
+  margin-top: 8px;
+}
+
+.foundation-disclosure ul {
+  padding: 0;
+  list-style: none;
+}
+
 :root, html[data-theme='light'], html[data-theme='dark'] {
   color-scheme: light;
   --ifm-color-scheme: light;
