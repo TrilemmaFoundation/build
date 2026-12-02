@@ -107,8 +107,11 @@ test('Quality-First titles, subtitles, and sidebar labels agree across human and
       } else {
         await expect(subtitle).toHaveCount(0);
       }
-      if (width < 997) await page.getByRole('button', {name: 'Open page navigation', exact: true}).click();
-      const sidebar = page.locator(width < 997 ? '.navbar-sidebar' : '.theme-doc-sidebar-container');
+      if (width < 997) {
+        await page.getByRole('button', {name: 'Open Menu', exact: true}).click();
+        await page.getByRole('button', { name: 'Pages', exact: true }).click();
+      }
+      const sidebar = page.locator(width < 997 ? '#mobile-navigation' : '.theme-doc-sidebar-container');
       const link = sidebar.locator(`a[href="${path}"]`);
       await expect(link).toHaveCount(1);
       await expect(link).toHaveText(label);
@@ -308,41 +311,62 @@ test('light surfaces and primary hover remain accessible', async ({ page }) => {
 test('page navigation isolates content and restores focus', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/docs/request-for-microproducts');
-  const toggle = page.getByRole('button', { name: 'Open page navigation' });
-  await toggle.click();
-  const drawer = page.locator('.navbar-sidebar');
-  await expect(drawer).toBeVisible();
-  await expect(drawer.getByRole('button', {name: 'Close navigation bar', exact: true})).toBeFocused();
-  await page.screenshot({path: info.outputPath('drawer-focused.png')});
-  await expect(page.locator('.playbook-header')).toHaveJSProperty('inert', true);
+  const panel = page.locator('#mobile-navigation');
+  const open = page.getByRole('button', { name: 'Open Menu', exact: true });
+  await open.click();
+  await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(page.getByRole('link', { name: 'Humans', exact: true })).toBeFocused();
+  await page.screenshot({path: info.outputPath('menu-open.png')});
   await expect(page.locator('.main-wrapper')).toHaveJSProperty('inert', true);
-  const controls = drawer.locator('a[href], button').filter({visible: true});
-  await controls.first().focus();
-  await page.keyboard.press('Shift+Tab');
-  await expect(controls.last()).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(controls.first()).toBeFocused();
+  await expect(page.locator('.foundation-footer')).toHaveJSProperty('inert', true);
+  await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  const sidebarLink = panel.locator('a[href="/docs/playbook/frame"]').first();
+  await expect(sidebarLink).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(drawer).toBeHidden();
-  await expect(page.locator('.playbook-header')).toHaveJSProperty('inert', false);
+  await expect(panel).toHaveAttribute('data-open', 'false');
+  await expect(panel).toHaveJSProperty('inert', true);
   await expect(page.locator('.main-wrapper')).toHaveJSProperty('inert', false);
-  await expect(toggle).toBeFocused();
+  await expect(page.locator('.foundation-footer')).toHaveJSProperty('inert', false);
+  await expect(open).toBeFocused();
 });
 
 test('page navigation keyboard transitions focus the new main content', async ({ page }, info) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/docs/request-for-microproducts');
-  await page.getByRole('button', {name: 'Open page navigation'}).press('Enter');
-  const drawer = page.locator('.navbar-sidebar');
-  const destination = drawer.locator('a[href="/docs/playbook/frame"]').first();
+  await page.getByRole('button', {name: 'Open Menu', exact: true}).press('Enter');
+  await page.getByRole('button', { name: 'Pages', exact: true }).press('Enter');
+  const panel = page.locator('#mobile-navigation');
+  const destination = panel.locator('a[href="/docs/playbook/frame"]').first();
   await expect(destination).toBeVisible();
   await destination.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/docs\/playbook\/frame\/?$/);
-  await expect(drawer).toBeHidden();
+  await expect(panel).toHaveAttribute('data-open', 'false');
   await expect(page.locator('main')).toBeFocused();
   await page.screenshot({path: info.outputPath('route-focused.png')});
   await expect(page.locator('.main-wrapper')).toHaveJSProperty('inert', false);
+});
+
+test('a same-page menu link does not move focus on a later route change', async ({ page }) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('/agents');
+  const panel = page.locator('#mobile-navigation');
+  const humans = page.getByRole('link', {name: 'Humans', exact: true});
+  // Leaving /agents is a real route change, so focus moves to main.
+  await page.getByRole('button', {name: 'Open Menu', exact: true}).click();
+  await humans.click();
+  await expect(page).toHaveURL(/\/docs\/request-for-microproducts\/?$/);
+  await expect(page.locator('main')).toBeFocused();
+  // Clicking the page already shown is not a route change, so it must not arm the focus move.
+  await page.getByRole('button', {name: 'Open Menu', exact: true}).click();
+  await humans.click();
+  if (await panel.getAttribute('data-open') === 'true') await page.keyboard.press('Escape');
+  await expect(panel).toHaveAttribute('data-open', 'false');
+  // Back to /agents is a route change that did not start from the menu: focus stays put.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/agents\/?$/);
+  await page.waitForTimeout(300);
+  await expect(page.locator('main')).not.toBeFocused();
 });
 
 test('anchors and previous/next links work with the local header', async ({ page }) => {
@@ -351,7 +375,7 @@ test('anchors and previous/next links work with the local header', async ({ page
   const anchor = page.locator('.table-of-contents a').last();
   await anchor.click();
   const top = await page.evaluate(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.getBoundingClientRect().top);
-  const header = await page.locator('.navbar').boundingBox();
+  const header = await page.locator('header.foundation-header').boundingBox();
   expect(top).toBeGreaterThanOrEqual((header?.height ?? 0) - 1);
   const next = page.locator('.pagination-nav a').last();
   const href = await next.getAttribute('href');
@@ -410,7 +434,7 @@ test('search omits archetype pages', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Search', exact: true }).fill('archetype');
   await expect(page.getByRole('option').first()).toBeVisible();
   await expect(page.getByRole('option').filter({ hasText: /^Archetype(?::| catalog)/ })).toHaveCount(0);
-  await expectMarksMatchSurroundingText(page.locator('.playbook-search [class*="dropdownMenu"]'));
+  await expectMarksMatchSurroundingText(page.locator('.build-search [class*="dropdownMenu"]'));
 
   await page.goto('/search?q=visualized');
   await expect(page.getByText(/no documents were found/i)).toBeVisible();
@@ -497,6 +521,7 @@ test('search selection is readable and every suggestion remains reachable on sho
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1024, height: 600 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/docs/request-for-microproducts');
+    if (viewport.width < 1024) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
     const search = page.getByRole('textbox', { name: 'Search', exact: true });
     await expect(search).toHaveCSS('border-color', 'rgb(88, 88, 200)');
     await search.fill('data');
@@ -506,7 +531,10 @@ test('search selection is readable and every suggestion remains reachable on sho
     await expect(selected).toHaveCSS('color', 'rgb(241, 241, 249)');
     await expect(selected).toHaveCSS('background-color', 'rgb(88, 88, 200)');
     const dropdown = page.locator('[class*="dropdownMenu"]');
-    await expect(dropdown).toBeInViewport({ ratio: 1 });
+    // Below 1024px the results scroll inside the menu panel, so only their top must be on screen;
+    // the keyboard loop below still brings every suggestion into view.
+    if (viewport.width >= 1024) await expect(dropdown).toBeInViewport({ ratio: 1 });
+    else await expect(dropdown).toBeInViewport();
     const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
     expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
     for (let index = 1; index < await suggestions.count(); index++) await page.keyboard.press('ArrowDown');
@@ -514,43 +542,54 @@ test('search selection is readable and every suggestion remains reachable on sho
     await page.screenshot({ path: info.outputPath(`search-${viewport.width}.png`) });
     await page.keyboard.press('Escape');
     await expect(dropdown).toBeHidden();
-    await expect(page.locator('.playbook-search input')).toBeFocused();
+    // Escape closes the results only: the shared menu stays open and the input keeps focus.
+    if (viewport.width < 1024) await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('.build-search input')).toBeFocused();
     await page.keyboard.type(' licensing');
     await expect(dropdown).toBeVisible();
     await expect(page.getByRole('option').first()).toBeVisible();
+    if (viewport.width < 1024) {
+      // The results are open again: the first Escape closes them and the menu stays open.
+      await page.keyboard.press('Escape');
+      await expect(dropdown).toBeHidden();
+      await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'true');
+      // With the results closed, Escape closes the menu and returns focus to Open Menu.
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'false');
+      await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeFocused();
+    }
   }
 });
 
 
 
 
-test('only local navigation is rendered and offsets track its actual height', async ({ page }) => {
+test('only local navigation is rendered and offsets track the actual header height', async ({ page }) => {
+  const labels = (selector: string) => page.locator(selector).evaluateAll(nodes => nodes.map(node => node.textContent?.trim()));
   for (const path of ['/', '/docs/request-for-microproducts']) {
     for (const width of [320, 390, 768, 996, 997, 1023, 1024, 1280, 1536]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(path);
-      const header = page.locator('.playbook-header');
+      const header = page.locator('header.foundation-header');
       await expect(header).toBeVisible();
-      await expect(page.getByRole('navigation', { name: 'Build Trilemma navigation', exact: true })).toBeVisible();
-      await expect(page.locator('.foundation-header, .foundation-header-bar')).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Open site menu' })).toHaveCount(0);
+      await expect(page.locator('.foundation-header-bar')).toHaveCount(1);
+      await expect(header).not.toContainText(/Mentorship|Manifesto|Projects|Tournaments|Catalog|Playbook/);
+      expect(await labels('.foundation-header .foundation-nav--primary a')).toEqual(['Humans', 'Agents']);
+      expect(await labels('.foundation-header .foundation-nav--actions > a')).toEqual(['Templates', 'Showcase']);
+      expect(await labels('#mobile-navigation .foundation-mobile-list a')).toEqual(['Humans', 'Agents', 'Templates', 'Showcase']);
       const box = await header.boundingBox();
       expect(box!.y).toBe(0);
-      if (width >= 997) {
-        await expect(page.getByRole('button', { name: 'Open page navigation' })).toBeHidden();
-        const symbol = await page.locator('.foundation-local-symbol').boundingBox();
-        const leading = await page.locator('.playbook-links--leading').boundingBox();
-        const trailing = await page.locator('.playbook-links--trailing').boundingBox();
-        expect(await page.locator('.playbook-links--stacked').boundingBox()).toBeNull();
-        expect(leading!.x + leading!.width).toBeLessThanOrEqual(symbol!.x + 1);
-        expect(trailing!.x).toBeGreaterThanOrEqual(symbol!.x + symbol!.width - 1);
-        const symbolMid = symbol!.y + symbol!.height / 2;
-        expect(Math.abs(leading!.y + leading!.height / 2 - symbolMid)).toBeLessThanOrEqual(1);
-        expect(Math.abs(trailing!.y + trailing!.height / 2 - symbolMid)).toBeLessThanOrEqual(1);
+      if (width >= 1024) {
+        await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeHidden();
+      } else {
+        await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeVisible();
       }
-      expect(box!.height).toBeLessThan(width >= 997 ? 120 : 160);
       await expect.poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foundation-shell-height')))).toBeCloseTo(box!.height, 0);
-      for (const link of await header.locator('a:visible').all()) await expect(link).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ifm-navbar-height')))).toBeCloseTo(box!.height, 0);
+      await expect.poll(() => page.evaluate(() => document.querySelector<HTMLElement>('.navbar')!.clientHeight)).toBeCloseTo(box!.height, 0);
+      for (const link of await header.locator('.foundation-site-name:visible, .foundation-nav-link:visible, .foundation-cta:visible, .foundation-logo:visible, .foundation-menu-button:visible').all()) {
+        await expect(link).toBeInViewport({ ratio: 1 });
+      }
     }
   }
 });

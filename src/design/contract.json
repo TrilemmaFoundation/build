@@ -1,11 +1,22 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.4",
   "canonicalRepository": "TrilemmaFoundation/website_v2",
-  "referenceRevision": "c6b1b7da2d8ca4c3c1d53b4912a91f45de9e0b1e",
   "sha256": {
-    "tokens.css": "eb2a85848aae7ba0356e37fd51b2dcca75f971629c0b81ad0a3467a7e29325a0",
-    "chrome.css": "e27ec6dc8e56d5d1805c8e597b1b0e258a3e4cde21a814b42768c5b061a2a90f",
-    "navigation.json": "e0e293bafdd3c6628e0de745bf3dc1b477269d99498840d3bdde72df4558a2d0",
-    "README.md": "c31147bd5be0e8368e8caa2dff757a119a7405b4bccd8ec5863611572b57fa53"
+    "FoundationFooter.tsx": "dc87743b83ce6a46c8fca3fe781a50075eefd5f5d90c8238b74e930745977676",
+    "FoundationHeader.tsx": "36f97e84a4ee7a05624192406f99be503ec495ca841474a6eb1caeda603aba03",
+    "FoundationLink.tsx": "ae973ab3129d8f63b51cb973b0c7044cf6e8abe40f19548f72c99d1f32f548a3",
+    "README.md": "03a23d19d9ec7b3070bc4b0af74d0485c5e54f3a7ca661cfdbdee2cee8bbc1b3",
+    "assets/social/discord.svg": "1d364b72c9eaf1fe37d17ca88cd8fb541308dc0f3b09e2ab3b824f380b3493d5",
+    "assets/social/github.svg": "3bf8cceead820aec50d4ee825a3fd02c5a1cd6665cc9cf4cbf3d9c8861a204bb",
+    "assets/social/linkedin.svg": "fd6dcef7ed86d7a8ad5aa45676f8a05b02234054e94032ade183fb60077f0210",
+    "assets/social/mail.svg": "996f2ff6f1bc543ee5d421a5077a930bcf63a131d303416c5163696f19d040bd",
+    "assets/social/x.svg": "693e68863eceb8dc9f72e2acd386ab9c20a10858dab2c076212f7084cb7a32fe",
+    "assets/social/youtube.svg": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c",
+    "assets/symbol.svg": "59e4589d9f8bd54b6330b2bdf270355383f4e1d1cd7468bf220b44bf6c5d7dd7",
+    "assets/wordmark.webp": "36eed433476530b3e8f97ba9612c08bde3590cf6d2e15b2bd0ff7b7dde90a023",
+    "chrome.css": "172733765a33844e1f303959788b2dbec220ad723fd00a3d198c37829540a27a",
+    "navigation.json": "1dc6d5556abc163c0e03b4aade9436f858b565c89058d91e815735c1bad7ac0f",
+    "tokens.css": "0f1317d79a3cbc7e881a2962a3d25d85807bbc236eab9bcd235230ccec3d2aed",
+    "useFoundationMenu.ts": "979e15e91fd8be2eef015dd931fd50fdb5db49a5ff305289cac7a360d79b3608"
   }
 }

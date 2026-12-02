@@ -37,7 +37,7 @@ Config entry points: [`docusaurus.config.ts`](docusaurus.config.ts), [`sidebars.
 - **Other doc islands** — `/showcase`, `/contribute`, `/templates`, `/archetypes`, `/standards` (see `docsIslandPlugins` in `docusaurus.config.ts`)
 - **Custom pages** — e.g. [`src/pages/index.tsx`](src/pages/index.tsx)
 
-Navbar logo metadata lives in `themeConfig` in [`docusaurus.config.ts`](docusaurus.config.ts). Local header and Foundation footer are swizzled theme components.
+The shared Foundation header and footer come from the vendored design contract in [`src/design/`](src/design/README.md) (do not edit it; check with `npm run check:design`). The swizzled `src/theme/Navbar` renders `FoundationHeader` with this site's items, and `src/theme/Footer` renders `FoundationFooter`. Docusaurus's own navbar and drawer are not rendered.
 
 ## npm scripts
 
