@@ -6,29 +6,6 @@
 @import '../design/tokens.css';
 @import '../design/chrome.css';
 
-.foundation-disclosure {
-  max-width: var(--tf-width-reading);
-  margin-top: 24px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.foundation-disclosure p,
-.foundation-disclosure ul {
-  margin: 0;
-}
-
-.foundation-disclosure p + p,
-.foundation-disclosure ul {
-  margin-top: 8px;
-}
-
-.foundation-disclosure ul {
-  padding: 0;
-  list-style: none;
-}
-
 :root, html[data-theme='light'], html[data-theme='dark'] {
   color-scheme: light;
   --ifm-color-scheme: light;
@@ -52,11 +29,7 @@
   --ifm-color-content-secondary: var(--tf-primary-navy);
   --ifm-background-color: var(--tf-ghost-white);
   --ifm-background-surface-color: var(--tf-ghost-white);
-  --ifm-navbar-height: var(--foundation-shell-height, 52px);
-  --ifm-navbar-background-color: var(--tf-ghost-white);
-  --ifm-navbar-link-color: var(--tf-ink-black);
-  --ifm-navbar-link-hover-color: var(--tf-azure-bold);
-  --ifm-navbar-shadow: none;
+  --ifm-navbar-height: var(--foundation-shell-height, var(--tf-header-height));
   --ifm-link-color: var(--tf-azure-bold);
   --ifm-link-hover-color: var(--tf-primary-navy);
   --ifm-menu-color: var(--tf-primary-navy);
@@ -95,38 +68,29 @@
 }
 html { scroll-padding-top: calc(var(--ifm-navbar-height) + 16px); }
 body, .main-wrapper { background: var(--tf-ghost-white); color: var(--tf-ink-black); overflow-wrap: break-word; }
+/* Infima sizes .navbar to --ifm-navbar-height; the wrapper only holds the shared header's place. */
+.navbar { padding: 0; background: transparent; box-shadow: none; }
 h1,h2,h3,h4 { letter-spacing: -.025em; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--tf-azure-bold); outline-offset: 2px; }
 /* Keep hidden tab cues inside the link's scrolling container. */
 .theme-doc-markdown a:has(> .foundation-sr-only) { position: relative; }
-.navbar { height: auto; padding: 0; display: block; background: var(--tf-ghost-white); box-shadow: none; z-index: 60; }
-.playbook-tools { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 4px 8px; }
-.playbook-edge { display: contents; }
-.foundation-local-brand { grid-column: 1; grid-row: 1; justify-self: start; min-width: 0; margin-right: 0; }
-.foundation-local-symbol { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 10px; }
-.foundation-local-symbol img { display: block; width: 36px; height: 36px; }
-.playbook-links { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: 16px; min-width: 0; max-width: 100%; overflow-x: auto; white-space: nowrap; }
-.playbook-links--leading, .playbook-links--trailing { display: none; }
-.playbook-links a { font-weight: 500; color: var(--tf-ink-black); }
-.playbook-links--leading a, .playbook-links--trailing a { padding-inline: 12px; font-size: 14px; }
-.playbook-search { grid-column: 3; grid-row: 1; justify-self: end; min-width: 0; }
-.playbook-search .navbar__search { padding: 0; }
-.playbook-search [class*='dropdownMenu'] { max-height: calc(100dvh - var(--foundation-shell-height, 52px) - 16px); overflow-y: auto; overscroll-behavior: contain; }
-.playbook-search input { min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; font-size: 14px; }
-@media (min-width:640px) { .foundation-local-symbol img { width: 40px; height: 40px; } }
-.playbook-search mark,
+.build-search { min-width: 0; }
+.build-search .navbar__search { width: 100%; margin: 0; padding: 0; }
+.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; font-size: 14px; }
+.build-search [class*='dropdownMenu'] { max-height: calc(100dvh - var(--ifm-navbar-height) - 16px); overflow-y: auto; overscroll-behavior: contain; }
+/* In the menu panel the results flow below the input, so the panel scrolls them into view.
+   The plugin sets inline positioning, hence !important. */
+@media (max-width:1023px) { .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; } }
+.build-pages { margin-top: 16px; }
+.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: 10px; background: transparent; font: 500 16px/1.5 Roboto, system-ui, sans-serif; color: var(--tf-ink-black); cursor: pointer; }
+.build-pages .menu__list { list-style: none; margin: 0; padding: 0; }
+@media (min-width:1024px) { .build-search { width: 12.5rem; } }
+.build-search mark,
 [class*='searchResultItem'] mark {
   background: none !important;
   color: inherit !important;
   text-decoration: none !important;
 }
-.playbook-page-toggle { border: 1px solid var(--tf-soft-periwinkle); background: transparent; padding: 8px; cursor: pointer; }
-/* Keep the native page drawer above the local navigation. */
-.navbar-sidebar { background: var(--tf-ghost-white); color: var(--tf-ink-black); z-index: 100; }
-.navbar-sidebar__brand { box-shadow: none; height: var(--tf-header-height); }
-.navbar-sidebar .navbar__logo img { filter: brightness(0) saturate(100%); }
-.navbar-sidebar__backdrop { background: rgba(30,30,68,.6); z-index: 90; }
-.navbar-sidebar .menu__link { min-height: 44px; align-items: center; }
 .theme-doc-sidebar-container { border-right: 1px solid var(--tf-soft-periwinkle); }
 .theme-doc-sidebar-menu { padding: 16px; }
 .menu__link { border-radius: 10px; }
@@ -172,39 +136,9 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
 .bt-hero-button { min-height: 52px; padding: 12px 24px; font-size: 20px; }
 @media (min-width:640px) { .bt-page { padding: 96px 24px; } .bt-shell h1 { font-size: 60px; } .bt-hero-button { font-size: 24px; } }
 @media (min-width:1024px) { .bt-page { padding:112px 32px; } .bt-shell h1 { font-size:72px; } }
-/* Keep the symbol centered independently of the brand and search widths. */
-@media (min-width:997px) {
-  .playbook-tools { column-gap: 0; }
-  .playbook-page-toggle { display: none !important; }
-  .playbook-edge--start, .playbook-edge--end { display: flex; align-items: center; justify-content: space-between; min-width: 0; max-width: 100%; gap: 8px; contain: inline-size; }
-  .playbook-edge--start { grid-column: 1; grid-row: 1; }
-  .playbook-edge--end { grid-column: 3; grid-row: 1; }
-  .playbook-edge .foundation-local-brand { flex: 0 1 auto; min-width: 0; }
-  .playbook-edge--end .playbook-search, .playbook-edge--end .playbook-search .navbar__search { flex: 0 1 12.5rem; width: 12.5rem; min-width: 0; max-width: 12.5rem; }
-  .playbook-edge--end .playbook-search input { width: 100%; min-width: 0; }
-  .playbook-links--stacked { display: none; }
-  .playbook-links--leading, .playbook-links--trailing { display: flex; flex: 0 0 auto; grid-column: auto; grid-row: auto; width: max-content; max-width: 100%; gap: 4px; overflow: visible; }
-  .playbook-links--leading { justify-content: flex-end; padding-right: 32px; }
-  .playbook-links--trailing { justify-content: flex-start; padding-left: 32px; }
-}
-@media (min-width:1280px) {
-  .playbook-links--leading, .playbook-links--trailing { gap: 8px; }
-  .playbook-links--leading { padding-right: 40px; }
-  .playbook-links--trailing { padding-left: 40px; }
-  .playbook-links--leading a, .playbook-links--trailing a { font-size: 16px; }
-}
-@media (max-width:996px) {
-  .playbook-tools { gap: 0 8px; }
-  .playbook-page-toggle { grid-column: 1; grid-row: 2; justify-self: start; }
-  .playbook-links--stacked { grid-row: 3; }
-  .playbook-search, .playbook-search .navbar__search { width: 100%; }
-  .playbook-search input { width: 100%; min-width: 0; }
-}
 @media (prefers-reduced-motion: no-preference) { .button:hover, .bt-hero-button:hover { transform: translateY(-2px); box-shadow: 0 6px 8px rgba(10,10,20,.85); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
-.navbar-sidebar__items { height: calc(100% - var(--tf-header-height)); }
-.navbar-sidebar__close { min-width: 44px; min-height: 44px; }
 .theme-code-block button { min-width: 44px; min-height: 44px; }
 .theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; background: var(--tf-ghost-white); color: var(--tf-primary-navy); font: 700 14px/1.5 Roboto, sans-serif; }
 .theme-code-block .code-copy-button:hover { background: var(--tf-peach-glow); }

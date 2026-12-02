@@ -16,7 +16,7 @@ for (const path of routes) {
       const response = await page.goto(path);
       expect(response?.status()).toBeLessThan(400);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('.playbook-header')).toBeVisible();
+      await expect(page.locator('header.foundation-header')).toBeVisible();
       await expect(page.locator('.foundation-footer')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect.poll(() => page.locator('img').evaluateAll(images => (images as HTMLImageElement[]).filter(img => img.complete && !img.naturalWidth).map(img => img.src))).toEqual([]);

@@ -32,8 +32,9 @@ module.exports = {
     '!src/**/__tests__/**',
     '!src/theme/Navbar/**',
     // Framework chrome is exercised by the real-browser suite, including focus/inert.
-    '!src/components/foundation/**',
     '!src/theme/Footer/**',
+    // Vendored design contract; tested upstream in website_v2.
+    '!src/design/**',
     '!src/theme/CodeBlock/**',
     '!src/plugins/docReadTimes/**',
   ],
