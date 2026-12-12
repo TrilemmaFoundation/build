@@ -71,7 +71,7 @@ function isInHostDialog(
 }
 
 function isUsableFocusable(element: HTMLElement): boolean {
-  if (element.hasAttribute("disabled")) {
+  if (element.matches("[disabled], :disabled")) {
     return false;
   }
   if (element instanceof HTMLInputElement && element.type === "hidden") {
@@ -184,7 +184,8 @@ export function useFoundationScrollLock(
         skipRestoreRef.current = false;
       }
       if (!skip && pathRef.current === lockedPath) {
-        window.scrollTo(0, scrollY);
+        // Instant: a host `scroll-behavior: smooth` would animate back from the top.
+        window.scrollTo({ left: 0, top: scrollY, behavior: "instant" });
       }
     };
   }, [isLocked, scrollContainerId, inertKey, skipRestoreRef]);
