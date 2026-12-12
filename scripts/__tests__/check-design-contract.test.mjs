@@ -138,6 +138,26 @@ describe('checkDesignContract', () => {
     writeFileSync(file, lines.join('\n'));
     assert.throws(() => checkDesignContract(root), /tokens\.css must be imported before chrome\.css/);
   });
+
+  test('ignores imports inside comments and strings in a host stylesheet', () => {
+    const root = fixture();
+    const file = join(root, hostStyles[0]);
+    const decoy = "/* @import '../design/chrome.css'; */\n.decoy::after { content: \"@import '../design/chrome.css'\"; }\n";
+    writeFileSync(file, decoy + readFileSync(file, 'utf8'));
+    assert.equal(checkDesignContract(root), manifest.version);
+  });
+
+  test('accepts JavaScript imports of the design stylesheets', () => {
+    const root = fixture();
+    write(root, hostStyles[0], "import '../design/tokens.css';\nimport '../design/chrome.css';\n");
+    assert.equal(checkDesignContract(root), manifest.version);
+  });
+
+  test('ignores dotfiles such as .DS_Store under src/design', () => {
+    const root = fixture();
+    write(root, 'src/design/.DS_Store', 'finder metadata');
+    assert.equal(checkDesignContract(root), manifest.version);
+  });
 });
 
 describe('checkDesignContract with --peers', () => {

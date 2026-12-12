@@ -1,4 +1,4 @@
-# Foundation design contract — 2.0.4
+# Foundation design contract — 2.0.6
 
 Canonical owner: `TrilemmaFoundation/website_v2`. The contract is vendored byte-for-byte into
 other repositories (Next 16 + Tailwind 4, Docusaurus 3, Vite + Tailwind 3). `contract.json`
@@ -172,6 +172,7 @@ different asset strategy, which this contract does not provide.
 - `design.config.json` holds per-repo settings. It is not checksummed.
 - `scripts/check-header-overlap.mjs`: site name and four left links at 1024px and 1280px.
 - `scripts/visual-equality.mjs`: capture before and after a change, then compare www.
+  Comparison requires the same nonempty set of PNG filenames in both directories.
 - `e2e/no-script-navigation.spec.ts` (preview build): prerendered header reachable at 390px.
 - `scripts/visual-equality.mjs`, `scripts/check-header-overlap.mjs`, and the design tests
   (`src/__tests__/design`) live only in the canonical repository. Hosts do not have them, so
@@ -203,6 +204,13 @@ different asset strategy, which this contract does not provide.
 10. **Verify.** Run `npm run check:design` in the host.
 
 ## Changelog
+
+- **2.0.6**
+  - Scroll lock: closing the menu restores the scroll offset instantly, so a host
+    `scroll-behavior: smooth` no longer animates the page back from the top.
+
+- **2.0.5**
+  - Focus: Tab and Shift+Tab skip controls disabled by an enclosing fieldset.
 
 - **2.0.4**
   - Font smoothing: the header and footer roots reset `-webkit-font-smoothing`,
