@@ -1,6 +1,8 @@
 @import '../design/tokens.css';
 @import '../design/chrome.css';
 
+/* Brand v1.3 text styles: Title 40px (64px on the home hero), Figure 24px, Term and Body 16px,
+ * Label 12px capitals, and 14px for buttons and dense tools (sidebar, contents, search). */
 :root, html[data-theme='light'], html[data-theme='dark'] {
   color-scheme: light;
   --ifm-color-scheme: light;
@@ -11,79 +13,88 @@
   --ifm-color-primary-light: color-mix(in srgb, var(--tf-blue) 85%, var(--tf-paper));
   --ifm-color-primary-lighter: color-mix(in srgb, var(--tf-blue) 60%, var(--tf-paper));
   --ifm-color-primary-lightest: color-mix(in srgb, var(--tf-blue) 25%, var(--tf-paper));
-  --ifm-color-primary-contrast-background: var(--tf-ghost-white);
-  --ifm-color-primary-contrast-foreground: var(--tf-primary-navy);
+  --ifm-color-primary-contrast-background: var(--tf-bg);
+  --ifm-color-primary-contrast-foreground: var(--tf-text);
   --ifm-font-family-base: var(--tf-font-body);
   --ifm-heading-font-family: var(--tf-font-display);
-  --ifm-font-size-base: 16px;
-  --ifm-line-height-base: 1.625;
+  --ifm-font-size-base: var(--tf-text-body);
+  --ifm-line-height-base: 1.55;
   --ifm-heading-line-height: 1.1;
+  --ifm-h1-font-size: var(--tf-text-title);
+  --ifm-h2-font-size: var(--tf-text-label);
+  --ifm-h3-font-size: var(--tf-text-body);
+  --ifm-h4-font-size: var(--tf-text-body);
+  --ifm-h5-font-size: var(--tf-text-body);
+  --ifm-h6-font-size: var(--tf-text-body);
   --ifm-font-color-base: var(--tf-text);
-  --ifm-font-color-secondary: var(--tf-primary-navy);
-  --ifm-heading-color: var(--tf-primary-navy);
+  --ifm-font-color-secondary: var(--tf-text-muted);
+  --ifm-heading-color: var(--tf-text);
   --ifm-heading-font-weight: 700;
   --ifm-color-content: var(--tf-text);
-  --ifm-color-content-secondary: var(--tf-primary-navy);
+  --ifm-color-content-secondary: var(--tf-text-muted);
   --ifm-background-color: var(--tf-bg);
   --ifm-background-surface-color: var(--tf-surface);
   --ifm-navbar-height: var(--foundation-shell-height, var(--tf-header-height));
   --ifm-link-color: var(--tf-link);
   --ifm-link-hover-color: var(--tf-link-hover);
-  --ifm-menu-color: var(--tf-primary-navy);
-  --ifm-menu-color-active: var(--tf-primary-navy);
-  --ifm-menu-color-background-active: color-mix(in srgb, var(--tf-soft-periwinkle) 18%, transparent);
-  --ifm-menu-color-background-hover: color-mix(in srgb, var(--tf-peach-glow) 45%, transparent);
-  --ifm-breadcrumb-color-active: var(--tf-primary-navy);
-  --ifm-breadcrumb-background-active: var(--ifm-menu-color-background-active);
-  --ifm-toc-link-color: var(--tf-primary-navy);
-  --ifm-toc-border-color: var(--tf-soft-periwinkle);
-  --ifm-card-background-color: var(--tf-ghost-white);
-  --ifm-code-background: color-mix(in srgb, var(--tf-soft-periwinkle) 8%, var(--tf-surface));
-  --ifm-table-border-color: var(--tf-soft-periwinkle);
-  --ifm-table-stripe-background: var(--ifm-code-background);
-  --ifm-hr-background-color: var(--tf-soft-periwinkle);
-  --ifm-blockquote-color: var(--tf-primary-navy);
-  --ifm-blockquote-border-color: var(--tf-soft-periwinkle);
+  --ifm-menu-color: var(--tf-text);
+  --ifm-menu-color-active: var(--tf-text);
+  --ifm-menu-color-background-active: transparent;
+  --ifm-menu-color-background-hover: var(--tf-surface);
+  --ifm-breadcrumb-color-active: var(--tf-text);
+  --ifm-breadcrumb-background-active: transparent;
+  --ifm-toc-link-color: var(--tf-text-muted);
+  --ifm-toc-border-color: var(--tf-border);
+  --ifm-card-background-color: var(--tf-surface);
+  --ifm-code-background: var(--tf-surface);
+  --ifm-code-border-radius: var(--tf-radius-button);
+  --ifm-table-border-color: var(--tf-border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-hr-background-color: var(--tf-border);
+  --ifm-blockquote-color: var(--tf-text);
+  --ifm-blockquote-border-color: var(--tf-border);
   --ifm-global-radius: var(--tf-radius-button);
   --ifm-card-border-radius: var(--tf-radius-card);
   --ifm-global-shadow-lw: none;
   --ifm-global-shadow-md: none;
-  --ifm-container-width: 74rem;
-  --ifm-container-width-xl: 80rem;
-  --ifm-navbar-search-input-background-color: var(--ifm-code-background);
-  --ifm-navbar-search-input-color: var(--tf-ink-black);
-  --ifm-navbar-search-input-placeholder-color: var(--tf-primary-navy);
-  --search-local-modal-background: var(--tf-ghost-white);
+  --ifm-container-width: 70rem;
+  --ifm-container-width-xl: 70rem;
+  --ifm-navbar-search-input-background-color: var(--tf-surface);
+  --ifm-navbar-search-input-color: var(--tf-text);
+  --ifm-navbar-search-input-placeholder-color: var(--tf-text-muted);
+  --search-local-modal-background: var(--tf-surface);
   --search-local-modal-shadow: none;
-  --search-local-hit-background: var(--tf-ghost-white);
+  --search-local-hit-background: var(--tf-surface);
   --search-local-hit-shadow: none;
-  --search-local-hit-color: var(--tf-ink-black);
-  --search-local-hit-active-color: var(--tf-ghost-white);
-  --search-local-highlight-color: var(--tf-azure-bold);
-  --search-local-muted-color: var(--tf-primary-navy);
-  --search-local-input-active-border-color: var(--tf-azure-bold);
+  --search-local-hit-color: var(--tf-text);
+  --search-local-hit-active-color: var(--tf-bg);
+  --search-local-highlight-color: var(--tf-blue);
+  --search-local-muted-color: var(--tf-text-muted);
+  --search-local-input-active-border-color: var(--tf-blue);
 }
 html { scroll-padding-top: calc(var(--ifm-navbar-height) + 16px); }
-body, .main-wrapper { background: var(--tf-ghost-white); color: var(--tf-ink-black); overflow-wrap: break-word; }
+body, .main-wrapper { background: var(--tf-bg); color: var(--tf-text); font-size: var(--tf-text-body); line-height: 1.55; overflow-wrap: break-word; }
 /* Infima sizes .navbar to --ifm-navbar-height; the wrapper only holds the shared header's place. */
 .navbar { padding: 0; background: transparent; box-shadow: none; }
-h1, h2, h3, h4, h5, h6 { font-family: var(--tf-font-display); line-height: 1.1; }
-h1, h2, h3 { font-weight: 700; }
-h4, h5, h6 { font-weight: 600; }
-h1, h2 { letter-spacing: -0.01em; }
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--tf-azure-bold); outline-offset: 2px; }
+/* Heading colour is set on the element, not through --ifm-heading-color, so the dark hero keeps paper text. */
+h1, h2, h3, h4, h5, h6 { font-family: var(--tf-font-display); line-height: 1.1; color: var(--tf-text); }
+h1 { font-size: var(--tf-text-title); font-weight: 700; letter-spacing: -0.01em; }
+/* Section headings are Labels: blue on light, gold on dark. */
+h2 { font-size: var(--tf-text-label); font-weight: 600; line-height: 1.5; letter-spacing: var(--tf-tracking-label); text-transform: uppercase; color: var(--tf-label); }
+h3, h4, h5, h6 { font-size: var(--tf-text-body); font-weight: 600; line-height: 1.4; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--tf-focus); outline-offset: 2px; }
 /* Keep hidden tab cues inside the link's scrolling container. */
 .theme-doc-markdown a:has(> .foundation-sr-only) { position: relative; }
 .build-search { min-width: 0; }
 .build-search .navbar__search { width: 100%; margin: 0; padding: 0; }
-.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: var(--tf-radius-button); font-size: 14px; }
+.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-blue); border-radius: var(--tf-radius-button); font-size: 0.875rem; }
 .build-search [class*='searchHint'] { box-shadow: none; border-color: var(--tf-border-control); }
 .build-search [class*='dropdownMenu'] { max-height: calc(100dvh - var(--ifm-navbar-height) - 16px); overflow-y: auto; overscroll-behavior: contain; }
 /* In the menu panel (data-row='menu') the results flow below the input, so the panel scrolls them into view.
    The plugin sets inline positioning, hence !important. */
 .foundation-header[data-row='menu'] .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; }
 .build-pages { margin-top: 16px; }
-.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: var(--tf-radius-button); background: transparent; font: 500 16px/1.5 var(--tf-font-body); color: var(--tf-ink-black); cursor: pointer; }
+.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-button); background: transparent; font: 600 0.875rem/1.5 var(--tf-font-body); color: var(--tf-text); cursor: pointer; }
 .build-pages .menu__list { list-style: none; margin: 0; padding: 0; }
 /* The desktop row (data-row='desktop') stays on one line: the search shrinks to its minimum before anything wraps. contain stops the input's intrinsic width from sizing the group. */
 .foundation-header[data-row='desktop'] .foundation-nav--actions { flex-wrap: nowrap; }
@@ -95,18 +106,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   color: inherit !important;
   text-decoration: none !important;
 }
-.theme-doc-sidebar-container { border-right: 1px solid var(--tf-soft-periwinkle); }
+.theme-doc-sidebar-container { border-right: 1px solid var(--tf-border); }
 .theme-doc-sidebar-menu { padding: 16px; }
-.menu__link { border-radius: var(--tf-radius-button); }
-.menu__link--active { font-weight: 700; }
-.theme-doc-markdown, .theme-doc-footer, .pagination-nav { max-width: var(--tf-width-reading); margin-inline: auto; }
+.menu__link { border-radius: var(--tf-radius-button); font-size: 0.875rem; }
+/* The current item is marked by a 2px underline, not a filled pill. */
+.menu__link--active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.theme-doc-markdown, .theme-doc-footer, .pagination-nav { max-width: 680px; margin-inline: auto; }
 article:has(table) :is(.theme-doc-markdown, .theme-doc-footer),
-article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-content)); }
-.theme-doc-markdown h1 { font-size: clamp(1.875rem, 4vw, 3rem); line-height: 1.1; }
-.theme-doc-markdown h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
-.theme-doc-markdown p { line-height: 1.625; }
+article:has(table) + .pagination-nav { max-width: min(100%, 1120px); }
+.theme-doc-markdown h1 { line-height: 1.1; }
 .theme-doc-markdown table { display: block; width: 100%; overflow-x: auto; }
 .theme-doc-markdown table :is(th,td) { overflow-wrap: break-word; }
+.theme-doc-markdown table th { font: 600 var(--tf-text-label)/1.5 var(--tf-font-display); letter-spacing: var(--tf-tracking-label); text-transform: uppercase; color: var(--tf-text-muted); }
 .theme-doc-markdown table :is(th,td):first-child, .theme-doc-markdown table code { white-space: nowrap; }
 .docs-doc-id-microproducts .theme-doc-markdown table :is(th,td):nth-child(1) { min-width: 8rem; }
 .docs-doc-id-microproducts .theme-doc-markdown table :is(th,td):nth-child(2) { min-width: 12rem; }
@@ -115,35 +126,51 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
 .docs-doc-id-microproducts .theme-doc-markdown table td a { display: inline-flex; align-items: center; min-height: 44px; }
 .docs-doc-id-microproducts .theme-doc-markdown table td:nth-child(4) a { display: flex; width: fit-content; white-space: nowrap; }
 .showcase-scroll-hint { display: none; }
-@media (max-width:767px) { .showcase-scroll-hint { display: block; font-size: 14px; color: var(--tf-primary-navy); } }
+@media (max-width:767px) { .showcase-scroll-hint { display: block; color: var(--tf-text-muted); } }
 .theme-doc-markdown :is(pre, code) { font-family: var(--ifm-font-family-monospace); }
 .theme-doc-markdown pre { max-width: 100%; overflow-x: auto; }
 .theme-doc-markdown :is(img,svg) { max-width: 100%; }
 .theme-doc-markdown a:not(.button):not(.bt-hero-button) { text-decoration: underline; }
 .theme-doc-markdown blockquote a { text-decoration: underline; }
 .theme-doc-breadcrumbs { margin-bottom: 24px; }
-.table-of-contents { font-size: 14px; }
+.table-of-contents { font-size: 0.875rem; }
 .table-of-contents__link { display: inline-block; padding-block: 4px; }
-.pagination-nav__link { border-radius: var(--tf-radius-card); border-color: var(--tf-soft-periwinkle); padding: 20px; }
-.pagination-nav__link:hover { border-color: var(--tf-azure-bold); background: var(--ifm-code-background); }
-.theme-admonition { border-radius: var(--tf-radius-card); color: var(--tf-ink-black); }
-.button, .bt-hero-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--tf-ink-black); border-radius: var(--tf-radius-button); padding: 8px 20px; font-weight: 700; line-height: 1.5; text-decoration: none; box-shadow: var(--tf-shadow-action); transition: background-color 150ms, color 150ms, box-shadow 150ms, transform 150ms; }
-.button.button--primary, .bt-hero-button--primary { background: var(--tf-soft-periwinkle); color: var(--tf-primary-navy); }
-.button.button--primary:hover, .bt-hero-button--primary:hover { background: var(--tf-azure-bold); color: var(--tf-ghost-white); text-decoration: none; }
-.button.button--secondary, .bt-hero-button--agents { background: var(--tf-peach-glow); color: var(--tf-primary-navy); border: 1px solid var(--tf-action-secondary-border); }
-.button.button--secondary:hover, .bt-hero-button--agents:hover { background: var(--tf-digital-amber); color: var(--tf-primary-navy); text-decoration: none; }
-.bt-shell { min-height: calc(100dvh - var(--ifm-navbar-height)); display: grid; align-items: center; background: var(--tf-primary-navy); color: var(--tf-ghost-white); }
-.bt-page { max-width: 80rem; width: 100%; margin: auto; padding: 80px 16px; }
-.bt-shell h1 { color: var(--tf-ghost-white); font-size: 36px; font-weight: 700; line-height: 1.04; }
-.bt-shell p { color: var(--tf-ghost-white); }
-.bt-shell a:focus-visible { outline-color: var(--tf-digital-amber); }
-.bt-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 12px; }
-.bt-hero-button { min-height: 52px; padding: 12px 24px; font-size: 20px; }
-@media (min-width:640px) { .bt-page { padding: 96px 24px; } .bt-shell h1 { font-size: 60px; } .bt-hero-button { font-size: 24px; } }
-@media (min-width:1024px) { .bt-page { padding:112px 32px; } .bt-shell h1 { font-size:72px; } }
-@media (prefers-reduced-motion: no-preference) { .button:hover, .bt-hero-button:hover { transform: translateY(-2px); } }
+/* Hairlines are line-light. Cards are white with a 14px radius, and no shadow. */
+.pagination-nav__link { border: 1px solid var(--tf-border); border-radius: var(--tf-radius-card); padding: 20px; background: var(--tf-surface); }
+.pagination-nav__link:hover { border-color: var(--tf-text); background: var(--tf-surface); }
+.pagination-nav__sublabel { font: 600 var(--tf-text-label)/1.5 var(--tf-font-display); letter-spacing: var(--tf-tracking-label); text-transform: uppercase; color: var(--tf-label); }
+.pagination-nav__label { font: 600 var(--tf-text-body)/1.4 var(--tf-font-display); color: var(--tf-text); }
+/* Admonitions: white card, hairline border, blue Label title. Red is reserved for errors. */
+.theme-admonition {
+  --ifm-alert-background-color: var(--tf-surface);
+  --ifm-alert-foreground-color: var(--tf-text);
+  --ifm-alert-border-color: var(--tf-border);
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-border-radius: var(--tf-radius-card);
+  --ifm-alert-shadow: none;
+  --ifm-code-background: var(--tf-bg);
+  border-radius: var(--tf-radius-card);
+  color: var(--tf-text);
+}
+.theme-admonition [class*='admonitionHeading'] { font: 600 var(--tf-text-label)/1.5 var(--tf-font-display); letter-spacing: var(--tf-tracking-label); color: var(--tf-label); }
+.theme-admonition [class*='admonitionIcon'] svg { fill: var(--tf-label); }
+/* Buttons: primary is the page's one gold fill; secondary is an outline in the text colour. */
+.button, .bt-hero-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid transparent; border-radius: var(--tf-radius-button); font: 600 0.875rem/1.25 var(--tf-font-body); text-decoration: none; transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
+.button.button--primary, .bt-hero-button--primary { background: var(--tf-accent); color: var(--tf-on-accent); border-color: var(--tf-accent); }
+.button.button--primary:hover, .bt-hero-button--primary:hover { background: var(--tf-accent-hover); color: var(--tf-on-accent); text-decoration: none; }
+.button.button--secondary, .bt-hero-button--agents { background: transparent; color: var(--tf-text); border-color: var(--tf-action-secondary-border); }
+.button.button--secondary:hover, .bt-hero-button--agents:hover { background: color-mix(in srgb, currentColor 8%, transparent); color: var(--tf-text); text-decoration: none; }
+/* Dark ink hero: the tf-dark scope on the element gives paper text, gold Labels and a gold focus ring. */
+.bt-shell { min-height: calc(100dvh - var(--ifm-navbar-height)); display: grid; align-items: center; background: var(--tf-bg); color: var(--tf-text); }
+.bt-page { max-width: 1120px; width: 100%; margin: auto; padding: 80px 24px; }
+.bt-hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+@media (min-width:640px) { .bt-page { padding: 96px 24px; } }
+@media (min-width:1024px) { .bt-page { padding:112px 32px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
+/* Code blocks: white surface with a hairline border. */
+.theme-code-block { border: 1px solid var(--tf-border); border-radius: var(--tf-radius-button); background: var(--tf-surface); }
 .theme-code-block button { min-width: 44px; min-height: 44px; }
-.theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-azure-bold); border-radius: var(--tf-radius-button); background: var(--tf-ghost-white); color: var(--tf-primary-navy); font: 700 14px/1.5 var(--tf-font-body); }
-.theme-code-block .code-copy-button:hover { background: var(--tf-peach-glow); }
+.theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-action-secondary-border); border-radius: var(--tf-radius-button); background: transparent; color: var(--tf-text); font: 600 0.875rem/1.5 var(--tf-font-body); }
+.theme-code-block .code-copy-button:hover { background: var(--tf-bg); }
