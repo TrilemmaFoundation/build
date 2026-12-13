@@ -177,10 +177,10 @@ function bareShadowHits(line) {
       hits.push("shadow");
     }
   }
-  for (const _ of line.matchAll(
-    /(?<=@apply[^;\n]*)(?<![\w-])shadow(?![\w-])/g,
-  )) {
-    hits.push("shadow");
+  const applied =
+    line.match(/(?<=@apply[^;\n]*)(?<![\w-])shadow(?![\w-])/g) ?? [];
+  for (const hit of applied) {
+    hits.push(hit);
   }
   return hits;
 }

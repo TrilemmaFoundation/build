@@ -30,7 +30,7 @@ const CANONICAL = {
     "FoundationFooter.tsx": "67268bb3fae06b5596b45db7970a3d50eac1d73125bb76663e9bcaa8691b4374",
     "FoundationHeader.tsx": "0300558de8d00201589989303d9e68e3fe4ad5053f37f34a7a6dab1b6671b4d1",
     "FoundationLink.tsx": "ae973ab3129d8f63b51cb973b0c7044cf6e8abe40f19548f72c99d1f32f548a3",
-    "README.md": "37fbba035e6ec7bd0f0adc4e0b815e42426e4153b2190a18122e67f6164feb6a",
+    "README.md": "760dfe3089d73d8cf37e0603069273b6b5a22d47c72a102c5a7e88285ab4cac0",
     "assets/fonts/OFL-Inter.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
     "assets/fonts/OFL-Poppins.txt": "6be04893d770899a015649c7aa3b582f871b272f8747a92b78b17c3e5c8b2573",
     "assets/fonts/inter-latin-400-normal.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
@@ -46,7 +46,7 @@ const CANONICAL = {
     "assets/social/mail.svg": "996f2ff6f1bc543ee5d421a5077a930bcf63a131d303416c5163696f19d040bd",
     "assets/social/x.svg": "693e68863eceb8dc9f72e2acd386ab9c20a10858dab2c076212f7084cb7a32fe",
     "assets/social/youtube.svg": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c",
-    "chrome.css": "2b76c64a933774aada38fa24a0c8eab4f29735d0671b0ce1a83df9c6256f8f00",
+    "chrome.css": "ce5e68ac030b0374b01cc435f16e163f40d66de55f236535ad938c94cb378171",
     "navigation.json": "1dc6d5556abc163c0e03b4aade9436f858b565c89058d91e815735c1bad7ac0f",
     "tokens.css": "c2e86ef1fab6f5431ac3d0480d2cd757135ee37f619bfffbb3ce9ecc21273a6c",
     "useFoundationMenu.ts": "59610d156150f61f59cacb4d9edf9478c750b080db49a5f097ac678164414a1c"
@@ -131,40 +131,38 @@ function assertSameFile(actual, expected, message) {
   assert.ok(actual.equals(expected), message);
 }
 
-function stylesheetImports(source) {
-  // Consume strings and comments before looking for import keywords in code.
-  const tokens =
-    /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|@import\b|\bimport\b/gi;
-  const blockComment = String.raw`\/\*[\s\S]*?\*\/`;
-  const jsComment = String.raw`${blockComment}|\/\/[^\r\n]*`;
-  const cssSpace = String.raw`(?:\s|${blockComment})*`;
-  const jsSpace = String.raw`(?:\s|${jsComment})*`;
-  const quotedPath = `"([^"]+)"|'([^']+)'`;
-  const cssPath = new RegExp(
-    String.raw`^${cssSpace}(?:${quotedPath}|url\(${cssSpace}(?:${quotedPath}|([^\s"'()]+))${cssSpace}\))`,
-    "i",
+/**
+ * The @import rules a browser honours in a stylesheet: top-level imports in the prelude. Only
+ * @charset and statement @layer may precede them. An import after a style rule, inside a block,
+ * in a string or in a comment does not count, so it is not returned. Basenames, in order.
+ */
+function cssPreludeImports(source) {
+  // Comments become spaces; strings stay whole so a "/*" inside one cannot open a comment.
+  const masked = source.replace(
+    /\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g,
+    (token) => (token.startsWith("/*") ? token.replace(/[^\n]/g, " ") : token),
   );
-  const jsPath = new RegExp(
-    String.raw`^${jsSpace}(?:(?:[\w$*,{}\s]|${jsComment})+?\bfrom${jsSpace})?(?:${quotedPath})`,
-  );
-  const imports = [];
-  for (let match = tokens.exec(source); match; match = tokens.exec(source)) {
-    const token = match[0];
-    const pattern = token.startsWith("@")
-      ? cssPath
-      : token === "import"
-        ? jsPath
-        : null;
-    const specifier = pattern?.exec(source.slice(tokens.lastIndex));
-    if (specifier) {
-      imports.push(specifier.slice(1).find(Boolean).split("/").at(-1));
-      tokens.lastIndex += specifier[0].length;
+  const statement =
+    /\s*(?:@charset\s+"[^"\r\n]+"\s*;|@layer\b[^;{}]+;|@import\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|url\(\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^"'()\s;]+))\s*\))[^;{}]*;)/iy;
+  const names = [];
+  let position = 0;
+  for (;;) {
+    statement.lastIndex = position;
+    const match = statement.exec(masked);
+    if (!match) break;
+    const path = match.slice(1).find((value) => value !== undefined);
+    if (path !== undefined) {
+      names.push(path.split(/[?#]/, 1)[0].split("/").at(-1));
     }
+    position = statement.lastIndex;
   }
-  return imports;
+  return names;
 }
 
-/** Host global CSS must import tokens.css before chrome.css. */
+/**
+ * Host global CSS must import tokens.css before chrome.css. Only top-level @import rules in the
+ * prelude count, which is what browsers apply.
+ */
 function checkHostStyles(root) {
   const config = readConfig(root);
   assert.ok(
@@ -172,8 +170,12 @@ function checkHostStyles(root) {
     `${CONFIG}: name the host's global CSS file(s) in hostStyles`,
   );
   for (const file of config.hostStyles) {
-    const css = readFileSync(resolve(root, file), "utf8");
-    const imports = stylesheetImports(css);
+    assert.ok(
+      file.endsWith(".css"),
+      `${file}: hostStyles must list CSS files; browsers ignore module imports in CSS`,
+    );
+    const source = readFileSync(resolve(root, file), "utf8");
+    const imports = cssPreludeImports(source);
     const tokens = imports.indexOf("tokens.css");
     const chrome = imports.indexOf("chrome.css");
     assert.ok(tokens !== -1, `${file}: must import tokens.css`);
@@ -195,7 +197,6 @@ function checkPublicFoundation(root, files) {
   }
   for (const folder of OWNED_ASSET_FOLDERS) {
     const path = join(directory, folder);
-    if (!existsSync(path)) continue;
     for (const name of readdirSync(path)) {
       if (name.startsWith(".")) continue;
       assert.ok(
@@ -405,11 +406,16 @@ export function updateDesignManifest(root) {
 }
 
 /* node:coverage disable */
-if (
-  process.argv[1] &&
-  existsSync(process.argv[1]) &&
-  import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href
-) {
+function isMain() {
+  return Boolean(
+    process.argv[1] &&
+      existsSync(process.argv[1]) &&
+      import.meta.url ===
+        pathToFileURL(realpathSync(resolve(process.argv[1]))).href,
+  );
+}
+
+if (isMain()) {
   try {
     const args = process.argv.slice(2);
     if (args.includes("--update")) {

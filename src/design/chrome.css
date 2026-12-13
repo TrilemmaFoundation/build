@@ -240,7 +240,7 @@
 .foundation-header-inner {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(44px, 1fr);
   align-items: center;
   height: 100%;
   max-width: 80rem;
@@ -279,9 +279,9 @@
 
 .foundation-site-name-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .foundation-site-name:hover {
@@ -367,6 +367,23 @@
   height: 1.75rem;
 }
 
+/* Phones: the wordmark keeps a fixed height, so text size does not widen it into the site name.
+ * The name is 14px and wraps by word in the start column instead of truncating. */
+@media (max-width: 639.98px) {
+  .foundation-logo-mark {
+    height: 24px;
+  }
+
+  .foundation-site-name,
+  .foundation-site-name:visited {
+    font-size: 0.875rem;
+  }
+
+  .foundation-site-name-text {
+    text-align: right;
+  }
+}
+
 .foundation-menu-button {
   grid-column: 3;
   grid-row: 1;
@@ -374,8 +391,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--tf-border-control);
   border-radius: var(--tf-radius-sm);
   color: var(--tf-text);

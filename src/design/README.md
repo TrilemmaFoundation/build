@@ -103,10 +103,14 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
   labels wrap within that cell, so they cannot overlap each other or the site name, but a second
   row can extend below the 3.5rem/4rem bar. Keep subdomain link labels short. At 1024px, four
   long labels wrap (`scripts/check-header-overlap.mjs` checks the layout at 1024 and 1280).
-  The site name is at least 2.75rem (44px) high and wide, with its text centred. A long name
-  truncates at the end with an ellipsis, keeps a 0.75rem gap before the logo, and stays the
-  link's full accessible name. At 200% text on a 320px screen the 44px minimum (88px) is wider
-  than the header column, so the name touches the logo.
+  The site name is at least 2.75rem (44px) high and wide. A long name wraps onto more lines
+  rather than truncating, keeps a 0.75rem gap before the logo, and stays the link's full
+  accessible name. On phones the wordmark is a fixed 24px high and the name is 0.875rem, so
+  names of one or two words read in full at 320px to 390px, including at 200% text. The menu
+  button is a fixed 44px, so it does not widen with text size and never overlaps the logo.
+  Known limits: at 200% text a three-line name (for example "Talent Trilemma" at 320px) extends
+  below the bar; and at 1024px, beside a site name, the desktop primary links wrap out of the
+  bar. Hosts with long names should check these widths.
 
 ## Footer
 
