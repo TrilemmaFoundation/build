@@ -299,8 +299,8 @@ test('light surfaces and primary hover remain accessible', async ({ page }) => {
   await expect(page.locator('h1')).toHaveCount(1);
   const primary = page.locator('.bt-hero-button--primary');
   await primary.hover();
-  await expect(primary).toHaveCSS('color', 'rgb(246, 245, 240)');
-  await expect(primary).toHaveCSS('background-color', 'rgb(60, 87, 246)');
+  await expect(primary).toHaveCSS('color', 'rgb(21, 1, 166)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(212, 166, 69)');
   for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
