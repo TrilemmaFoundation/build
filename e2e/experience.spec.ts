@@ -28,11 +28,12 @@ test('production CSP self-hosts fonts and permits Vercel Analytics', async ({ pa
     await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': csp}});
   });
   await page.goto('/');
-  const robotoLoaded = await page.evaluate(async () => {
+  const loadedFamilies = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].some(font => font.family.toLowerCase().includes('roboto'));
+    return [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family.toLowerCase());
   });
-  expect(robotoLoaded).toBe(true);
+  expect(loadedFamilies.some(family => family.includes('inter'))).toBe(true);
+  expect(loadedFamilies.some(family => family.includes('poppins'))).toBe(true);
   expect(await page.evaluate(() => window.fontPolicyViolations)).toEqual([]);
 });
 
@@ -298,8 +299,8 @@ test('light surfaces and primary hover remain accessible', async ({ page }) => {
   await expect(page.locator('h1')).toHaveCount(1);
   const primary = page.locator('.bt-hero-button--primary');
   await primary.hover();
-  await expect(primary).toHaveCSS('color', 'rgb(241, 241, 249)');
-  await expect(primary).toHaveCSS('background-color', 'rgb(88, 88, 200)');
+  await expect(primary).toHaveCSS('color', 'rgb(246, 245, 240)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(60, 87, 246)');
   for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -523,13 +524,13 @@ test('search selection is readable and every suggestion remains reachable on sho
     await page.goto('/docs/request-for-microproducts');
     if (viewport.width < 1024) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
     const search = page.getByRole('textbox', { name: 'Search', exact: true });
-    await expect(search).toHaveCSS('border-color', 'rgb(88, 88, 200)');
+    await expect(search).toHaveCSS('border-color', 'rgb(60, 87, 246)');
     await search.fill('data');
     const suggestions = page.getByRole('option');
     await expect(suggestions.first()).toBeVisible();
     const selected = page.locator('[class*="suggestion"][class*="cursor"]');
-    await expect(selected).toHaveCSS('color', 'rgb(241, 241, 249)');
-    await expect(selected).toHaveCSS('background-color', 'rgb(88, 88, 200)');
+    await expect(selected).toHaveCSS('color', 'rgb(246, 245, 240)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(60, 87, 246)');
     const dropdown = page.locator('[class*="dropdownMenu"]');
     // Below 1024px the results scroll inside the menu panel, so only their top must be on screen;
     // the keyboard loop below still brings every suggestion into view.

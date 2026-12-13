@@ -50,10 +50,10 @@ test('Foundation symbol is linked, centered, and clear of header controls', asyn
   await expect(symbolLink(page)).not.toHaveAttribute('target', '_blank');
   await expect(symbolLink(page).locator('img')).toHaveAttribute('alt', '');
 
-  const asset = await page.request.get('/foundation/symbol.svg');
+  const asset = await page.request.get('/foundation/logos/trilemma-foundation-logo-dark.png');
   expect(asset.status()).toBe(200);
-  expect(asset.headers()['content-type']).toContain('image/svg+xml');
-  expect(await asset.text()).toContain('<svg');
+  expect(asset.headers()['content-type']).toContain('image/png');
+  expect((await asset.body()).subarray(1, 4).toString('ascii')).toBe('PNG');
 
   for (const width of [320, 390, 768, 1024, 1280, 1536]) {
     await page.setViewportSize({ width, height: 844 });
