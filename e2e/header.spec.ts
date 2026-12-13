@@ -146,27 +146,44 @@ test('mobile menu opens with a focus trap and Escape returns focus to Open Menu'
   await expect(openMenu(page)).toBeFocused();
 });
 
-test('header actions stay on one row and clear the logo at 1024 and 1100, at 100% and 125% root font', async ({ page }) => {
+test('the desktop row shows from 1280px at 100% text and 1536px at 125%, and the menu replaces it below', async ({ page }) => {
   await page.goto('/docs/request-for-microproducts');
-  for (const rootFont of ['100%', '125%']) {
+  const header = page.locator('header.foundation-header');
+  // The row needs a 70rem bar, so its threshold moves with the root font size.
+  for (const [rootFont, width, row] of [
+    ['100%', 1024, 'menu'],
+    ['100%', 1279, 'menu'],
+    ['100%', 1280, 'desktop'],
+    ['100%', 1536, 'desktop'],
+    ['125%', 1024, 'menu'],
+    ['125%', 1279, 'menu'],
+    ['125%', 1280, 'menu'],
+    ['125%', 1536, 'desktop'],
+  ] as const) {
     await page.evaluate(size => { document.documentElement.style.fontSize = size; }, rootFont);
-    for (const width of [1024, 1100]) {
-      await page.setViewportSize({ width, height: 844 });
-      const geometry = await page.evaluate(() => {
-        const box = (element: Element) => element.getBoundingClientRect();
-        const actions = document.querySelector('.foundation-nav--actions')!;
-        const input = document.querySelector('.build-search input')!;
-        const logo = box(document.querySelector('.foundation-logo')!);
-        const items = [...actions.querySelectorAll('a'), input].map(box);
-        return {
-          actionsHeight: box(actions).height,
-          inputHeight: box(input).height,
-          leftmost: Math.min(...items.map(item => item.left)),
-          logoRight: logo.right,
-        };
-      });
-      expect(geometry.actionsHeight, `actions on one row at ${width}px, root font ${rootFont}`).toBeLessThanOrEqual(geometry.inputHeight + 8);
-      expect(geometry.leftmost, `actions clear the logo at ${width}px, root font ${rootFont}`).toBeGreaterThanOrEqual(geometry.logoRight);
+    await page.setViewportSize({ width, height: 844 });
+    await expect(header, `row at ${width}px, root font ${rootFont}`).toHaveAttribute('data-row', row);
+    if (row === 'menu') {
+      await expect(page.locator('.foundation-nav--actions')).toBeHidden();
+      await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+      await expect(page.locator('#mobile-navigation .build-search input')).toBeVisible();
+      await page.getByRole('button', { name: 'Close Menu', exact: true }).click();
+      continue;
     }
+    const geometry = await page.evaluate(() => {
+      const box = (element: Element) => element.getBoundingClientRect();
+      const actions = document.querySelector('.foundation-nav--actions')!;
+      const input = document.querySelector('.build-search input')!;
+      const logo = box(document.querySelector('.foundation-logo')!);
+      const items = [...actions.querySelectorAll('a'), input].map(box);
+      return {
+        actionsHeight: box(actions).height,
+        inputHeight: box(input).height,
+        leftmost: Math.min(...items.map(item => item.left)),
+        logoRight: logo.right,
+      };
+    });
+    expect(geometry.actionsHeight, `actions on one row at ${width}px, root font ${rootFont}`).toBeLessThanOrEqual(geometry.inputHeight + 8);
+    expect(geometry.leftmost, `actions clear the logo at ${width}px, root font ${rootFont}`).toBeGreaterThanOrEqual(geometry.logoRight);
   }
 });

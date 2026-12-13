@@ -79,17 +79,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: var(--tf-radius-button); font-size: 14px; }
 .build-search [class*='searchHint'] { box-shadow: none; border-color: var(--tf-border-control); }
 .build-search [class*='dropdownMenu'] { max-height: calc(100dvh - var(--ifm-navbar-height) - 16px); overflow-y: auto; overscroll-behavior: contain; }
-/* In the menu panel the results flow below the input, so the panel scrolls them into view.
+/* In the menu panel (data-row='menu') the results flow below the input, so the panel scrolls them into view.
    The plugin sets inline positioning, hence !important. */
-@media (max-width:1023px) { .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; } }
+.foundation-header[data-row='menu'] .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; }
 .build-pages { margin-top: 16px; }
 .build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: var(--tf-radius-button); background: transparent; font: 500 16px/1.5 var(--tf-font-body); color: var(--tf-ink-black); cursor: pointer; }
 .build-pages .menu__list { list-style: none; margin: 0; padding: 0; }
-/* Between the desktop breakpoint and 1280px the header's right column is narrow; a 200px search wraps onto a second row. */
-/* The actions row stays on one line: the search shrinks to its minimum before anything wraps. contain stops the input's intrinsic width from sizing the group. */
-@media (min-width:1024px) { .foundation-nav--actions { flex-wrap: nowrap; } .foundation-nav--actions > .foundation-cta-group { flex: 1 1 auto; } }
-@media (min-width:1024px) { .build-search { flex: 1 1 7rem; min-width: 7rem; max-width: 11rem; contain: inline-size; } }
-@media (min-width:1280px) { .build-search { max-width: 12.5rem; } }
+/* The desktop row (data-row='desktop') stays on one line: the search shrinks to its minimum before anything wraps. contain stops the input's intrinsic width from sizing the group. */
+.foundation-header[data-row='desktop'] .foundation-nav--actions { flex-wrap: nowrap; }
+.foundation-header[data-row='desktop'] .foundation-nav--actions > .foundation-cta-group { flex: 1 1 auto; }
+.foundation-header[data-row='desktop'] .build-search { flex: 1 1 7rem; min-width: 7rem; max-width: 12.5rem; contain: inline-size; }
 .build-search mark,
 [class*='searchResultItem'] mark {
   background: none !important;
