@@ -162,6 +162,22 @@ describe('checkDesignContract', () => {
     assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
   });
 
+  test('accepts design imports written as a bundler alias', () => {
+    const root = fixture();
+    const file = join(root, hostStyles[0]);
+    const source = readFileSync(file, 'utf8').replace(/(['"])[^'"]*\/design\/(tokens|chrome)\.css\1/g, "'@/design/$2.css'");
+    writeFileSync(file, source);
+    assert.equal(checkDesignContract(root), manifest.version);
+  });
+
+  test('rejects a relative import of another design folder', () => {
+    const root = fixture();
+    const file = join(root, hostStyles[0]);
+    const source = readFileSync(file, 'utf8').replace(/(['"])([^'"]*)\/design\/tokens\.css\1/, "'$2/legacy/design/tokens.css'");
+    writeFileSync(file, source);
+    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
+  });
+
   test('rejects a hostStyles entry that is not a CSS file', () => {
     const root = fixture();
     write(root, 'src/theme-entry.ts', "import '../design/tokens.css';\nimport '../design/chrome.css';\n");
