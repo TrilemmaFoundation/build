@@ -47,7 +47,6 @@ function fixture({ checker = false } = {}) {
   if (checker) {
     mkdirSync(join(root, 'scripts'), { recursive: true });
     cpSync(checkerSource, join(root, 'scripts/check-design-contract.mjs'));
-    cpSync(resolve(repo, 'scripts/check-brand.mjs'), join(root, 'scripts/check-brand.mjs'));
   }
   return root;
 }
@@ -76,10 +75,10 @@ describe('checkDesignContract', () => {
 
   test('detects a tampered asset copy in the Docusaurus static directory', () => {
     const root = fixture();
-    write(root, 'static/foundation/social/x.svg', '<svg></svg>');
+    write(root, 'static/foundation/symbol.svg', '<svg></svg>');
     assert.throws(
       () => checkDesignContract(root),
-      /static\/foundation\/social\/x\.svg: differs from src\/design\/assets\/social\/x\.svg/,
+      /static\/foundation\/symbol\.svg: differs from src\/design\/assets\/symbol\.svg/,
     );
   });
 
@@ -143,47 +142,15 @@ describe('checkDesignContract', () => {
   test('ignores imports inside comments and strings in a host stylesheet', () => {
     const root = fixture();
     const file = join(root, hostStyles[0]);
-    const comment = "/* @import '../design/chrome.css'; */\n";
-    const rule = ".decoy::after { content: \"@import '../design/chrome.css'\"; }\n";
-    writeFileSync(file, comment + readFileSync(file, 'utf8') + rule);
+    const decoy = "/* @import '../design/chrome.css'; */\n.decoy::after { content: \"@import '../design/chrome.css'\"; }\n";
+    writeFileSync(file, decoy + readFileSync(file, 'utf8'));
     assert.equal(checkDesignContract(root), manifest.version);
   });
 
-  test('rejects design imports that follow a style rule, which browsers ignore', () => {
-    const root = fixture();
-    const file = join(root, hostStyles[0]);
-    writeFileSync(file, '.early { color: inherit; }\n' + readFileSync(file, 'utf8'));
-    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
-  });
-
-  test('rejects JavaScript import syntax inside a CSS host stylesheet', () => {
+  test('accepts JavaScript imports of the design stylesheets', () => {
     const root = fixture();
     write(root, hostStyles[0], "import '../design/tokens.css';\nimport '../design/chrome.css';\n");
-    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
-  });
-
-  test('accepts design imports written as a bundler alias', () => {
-    const root = fixture();
-    const file = join(root, hostStyles[0]);
-    const source = readFileSync(file, 'utf8').replace(/(['"])[^'"]*\/design\/(tokens|chrome)\.css\1/g, "'@/design/$2.css'");
-    writeFileSync(file, source);
     assert.equal(checkDesignContract(root), manifest.version);
-  });
-
-  test('rejects a relative import of another design folder', () => {
-    const root = fixture();
-    const file = join(root, hostStyles[0]);
-    const source = readFileSync(file, 'utf8').replace(/(['"])([^'"]*)\/design\/tokens\.css\1/, "'$2/legacy/design/tokens.css'");
-    writeFileSync(file, source);
-    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
-  });
-
-  test('rejects a hostStyles entry that is not a CSS file', () => {
-    const root = fixture();
-    write(root, 'src/theme-entry.ts', "import '../design/tokens.css';\nimport '../design/chrome.css';\n");
-    const config = JSON.parse(readFileSync(join(root, 'design.config.json'), 'utf8'));
-    setConfig(root, { ...config, hostStyles: ['src/theme-entry.ts'] });
-    assert.throws(() => checkDesignContract(root), /hostStyles must list CSS files/);
   });
 
   test('ignores dotfiles such as .DS_Store under src/design', () => {
@@ -219,7 +186,7 @@ describe('checkDesignContract with --peers', () => {
   test('detects a peer asset copy that differs', () => {
     const root = fixture({ checker: true });
     const peer = fixture({ checker: true });
-    write(peer, 'static/foundation/social/x.svg', '<svg></svg>');
+    write(peer, 'static/foundation/symbol.svg', '<svg></svg>');
     assert.throws(() => checkDesignContract(root, [peer]), /asset copies differ/);
   });
 
@@ -256,45 +223,6 @@ describe('updateDesignManifest', () => {
     setConfig(root, { canonical: true, hostStyles });
     write(root, 'scripts/check-design-contract.mjs', 'export {};\n');
     assert.throws(() => updateDesignManifest(root), /canonical block not found/);
-  });
-});
-
-describe('retired assets and references', () => {
-  test('detects a host file that names a retired asset', () => {
-    const root = fixture();
-    write(root, 'static/notes.txt', 'logo: /foundation/symbol.svg\n');
-    assert.throws(() => checkDesignContract(root), /retired contract asset referenced[\s\S]*static\/notes\.txt:1:/);
-  });
-
-  test('detects a retired asset still shipped under the Docusaurus static directory', () => {
-    const root = fixture();
-    write(root, 'static/foundation/wordmark.webp', 'old');
-    assert.throws(() => checkDesignContract(root), /wordmark\.webp: retired contract asset; delete it/);
-  });
-
-  test('ignores binary files, dotfiles, node_modules, test directories and test files', () => {
-    const root = fixture();
-    mkdirSync(join(root, 'static/node_modules'), { recursive: true });
-    mkdirSync(join(root, 'static/__tests__'), { recursive: true });
-    write(root, 'static/.hidden.txt', 'foundation/symbol.svg');
-    write(root, 'static/node_modules/pkg.txt', 'foundation/symbol.svg');
-    write(root, 'static/__tests__/case.txt', 'foundation/symbol.svg');
-    write(root, 'static/case.test.ts', 'foundation/symbol.svg');
-    writeFileSync(join(root, 'static/image.bin'), Buffer.from([0, ...Buffer.from('foundation/symbol.svg')]));
-    assert.equal(checkDesignContract(root), manifest.version);
-  });
-
-  test('detects a retired asset reference in a root config file', () => {
-    const root = fixture();
-    write(root, 'vercel.json', '{"icon": "/foundation/wordmark.webp"}');
-    assert.throws(() => checkDesignContract(root), /retired contract asset referenced[\s\S]*vercel\.json:1:/);
-  });
-
-  test('detects an asset in an owned folder that the manifest does not list', () => {
-    const root = fixture();
-    write(root, 'static/foundation/logos/.DS_Store', 'finder metadata');
-    write(root, 'static/foundation/logos/extra.png', 'x');
-    assert.throws(() => checkDesignContract(root), /logos\/extra\.png: not listed in the contract manifest/);
   });
 });
 

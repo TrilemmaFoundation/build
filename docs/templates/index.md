@@ -9,7 +9,7 @@ authors: [trilemma-foundation]
 
 Build Trilemma hosts opinionated starters under **`product-templates/`** in [this repository](https://github.com/TrilemmaFoundation/build). Each starter includes README, AGENTS guidance, YAML metadata stubs, Markdown contracts, `src/` and `tests/` placeholders, and GitHub Actions (stub workflows until you attach a toolchain).
 
-:::info <span className="foundation-sr-only">Info:</span> Documentation templates
+:::info Documentation templates
 
 The top-level **`templates/`** folder is for documentation scaffolding (for example playbook modules)—not runnable product repos.
 
@@ -30,7 +30,7 @@ Each row links into the canonical repository paths.
 | [**benchmark-suite**](https://github.com/TrilemmaFoundation/build/tree/main/product-templates/benchmark-suite) | [benchmark-evaluation-product](/archetypes/benchmark-evaluation-product) | Evaluation-heavy teams | Evaluation + metrics docs first |
 | [**agentic-workflow**](https://github.com/TrilemmaFoundation/build/tree/main/product-templates/agentic-workflow) | [workflow-automation-product](/archetypes/workflow-automation-product) | Operators orchestrating autonomous agents | Captures escalation + human review hooks |
 
-:::caution <span className="foundation-sr-only">Caution:</span> Stub CI workflows
+:::caution Stub CI workflows
 
 Starter `.github/workflows/checks.yml` files intentionally perform placeholder steps so you can choose **npm**, **pnpm**, **uv**, etc. Swap them once you finalize your stack.
 

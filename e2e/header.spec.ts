@@ -50,10 +50,10 @@ test('Foundation symbol is linked, centered, and clear of header controls', asyn
   await expect(symbolLink(page)).not.toHaveAttribute('target', '_blank');
   await expect(symbolLink(page).locator('img')).toHaveAttribute('alt', '');
 
-  const asset = await page.request.get('/foundation/logos/trilemma-foundation-logo-dark.png');
+  const asset = await page.request.get('/foundation/symbol.svg');
   expect(asset.status()).toBe(200);
-  expect(asset.headers()['content-type']).toContain('image/png');
-  expect((await asset.body()).subarray(1, 4).toString('ascii')).toBe('PNG');
+  expect(asset.headers()['content-type']).toContain('image/svg+xml');
+  expect(await asset.text()).toContain('<svg');
 
   for (const width of [320, 390, 768, 1024, 1280, 1536]) {
     await page.setViewportSize({ width, height: 844 });
@@ -144,46 +144,4 @@ test('mobile menu opens with a focus trap and Escape returns focus to Open Menu'
   await page.keyboard.press('Escape');
   await expect(menuPanel(page)).toHaveAttribute('data-open', 'false');
   await expect(openMenu(page)).toBeFocused();
-});
-
-test('the desktop row shows from 1280px at 100% text and 1536px at 125%, and the menu replaces it below', async ({ page }) => {
-  await page.goto('/docs/request-for-microproducts');
-  const header = page.locator('header.foundation-header');
-  // The row needs a 70rem bar, so its threshold moves with the root font size.
-  for (const [rootFont, width, row] of [
-    ['100%', 1024, 'menu'],
-    ['100%', 1279, 'menu'],
-    ['100%', 1280, 'desktop'],
-    ['100%', 1536, 'desktop'],
-    ['125%', 1024, 'menu'],
-    ['125%', 1279, 'menu'],
-    ['125%', 1280, 'menu'],
-    ['125%', 1536, 'desktop'],
-  ] as const) {
-    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, rootFont);
-    await page.setViewportSize({ width, height: 844 });
-    await expect(header, `row at ${width}px, root font ${rootFont}`).toHaveAttribute('data-row', row);
-    if (row === 'menu') {
-      await expect(page.locator('.foundation-nav--actions')).toBeHidden();
-      await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
-      await expect(page.locator('#mobile-navigation .build-search input')).toBeVisible();
-      await page.getByRole('button', { name: 'Close Menu', exact: true }).click();
-      continue;
-    }
-    const geometry = await page.evaluate(() => {
-      const box = (element: Element) => element.getBoundingClientRect();
-      const actions = document.querySelector('.foundation-nav--actions')!;
-      const input = document.querySelector('.build-search input')!;
-      const logo = box(document.querySelector('.foundation-logo')!);
-      const items = [...actions.querySelectorAll('a'), input].map(box);
-      return {
-        actionsHeight: box(actions).height,
-        inputHeight: box(input).height,
-        leftmost: Math.min(...items.map(item => item.left)),
-        logoRight: logo.right,
-      };
-    });
-    expect(geometry.actionsHeight, `actions on one row at ${width}px, root font ${rootFont}`).toBeLessThanOrEqual(geometry.inputHeight + 8);
-    expect(geometry.leftmost, `actions clear the logo at ${width}px, root font ${rootFont}`).toBeGreaterThanOrEqual(geometry.logoRight);
-  }
 });

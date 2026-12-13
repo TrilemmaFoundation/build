@@ -4,11 +4,7 @@ import {
   type FoundationLinkComponent,
   isInternalHref,
 } from "./FoundationLink";
-import {
-  headerBar,
-  isDesktopLayout,
-  useFoundationMenu,
-} from "./useFoundationMenu";
+import { useFoundationMenu } from "./useFoundationMenu";
 
 interface FoundationItemBase {
   id: string;
@@ -22,9 +18,7 @@ interface FoundationItemBase {
 
 export type FoundationHeaderItem =
   | (FoundationItemBase & { type: "link" })
-  // Secondary (ink outline) unless the host opts into the gold fill with "primary". A page's
-  // single gold element belongs to the page, so the header takes it only when asked.
-  | (FoundationItemBase & { type: "cta"; variant?: "primary" | "secondary" });
+  | (FoundationItemBase & { type: "cta"; variant: "primary" | "secondary" });
 
 export interface FoundationHeaderProps {
   items: readonly FoundationHeaderItem[];
@@ -36,9 +30,9 @@ export interface FoundationHeaderProps {
   /** Destination of siteName. Defaults to homeHref. */
   siteHref?: string;
   /**
-   * Rendered in one slot at a time: the desktop action group while the desktop row is shown
-   * (chrome.css), otherwise the mobile panel. A move remounts the node, so keep its state outside
-   * it. The first render (and server output) uses the desktop group.
+   * Rendered once: in the desktop action group at 1024px and wider, otherwise in the
+   * mobile panel. The first render (and server output) uses the desktop group. The
+   * node is remounted when it moves between slots, so keep its state outside it.
    */
   extraActions?: ReactNode;
   LinkComponent?: FoundationLinkComponent;
@@ -50,6 +44,8 @@ export interface FoundationHeaderProps {
 }
 
 type ExtraSlot = "desktop" | "mobile";
+
+const DESKTOP_QUERY = "(min-width: 1024px)";
 
 /* Only inside <noscript>, so it applies when JavaScript is off. The fixed bar and panel need
  * script, so the fallback row replaces them. The header goes in flow and --tf-header-height is
@@ -114,28 +110,16 @@ export function FoundationHeader({
   });
   const [extraSlot, setExtraSlot] = useState<ExtraSlot>("desktop");
 
-  // The desktop row depends on the bar's width and on the root font size. The header's width
-  // follows the viewport and its height follows the font size, so both events re-check it.
   useEffect(() => {
-    const header = headerRef.current as HTMLElement;
-    // The panel sits outside the bar (a size container would make it relative to the bar), so
-    // CSS hides it in the desktop row through this attribute.
-    const sync = () => {
-      const desktop = isDesktopLayout(header);
-      header.dataset.row = desktop ? "desktop" : "menu";
-      setExtraSlot(desktop ? "desktop" : "mobile");
-    };
+    if (typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const sync = () => setExtraSlot(query.matches ? "desktop" : "mobile");
     sync();
-    window.addEventListener("resize", sync);
-    // The bar is the query container, so its size is what changes the row.
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
-    observer?.observe(headerBar(header) ?? header);
-    return () => {
-      window.removeEventListener("resize", sync);
-      observer?.disconnect();
-    };
-  }, [headerRef]);
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   // Publish the measured header height so pages can offset content by
   // var(--foundation-shell-height). Removed on unmount.
@@ -173,7 +157,7 @@ export function FoundationHeader({
     const active = isItemActive(item, currentPath);
     const className =
       item.type === "cta"
-        ? `foundation-focus foundation-cta foundation-cta--${item.variant ?? "secondary"}`
+        ? `foundation-focus foundation-cta foundation-cta--${item.variant}`
         : "foundation-focus foundation-nav-link";
     return (
       <FoundationAnchor
@@ -190,14 +174,13 @@ export function FoundationHeader({
   };
 
   const logoMark = (
-    // Fixed-size static asset. Hosts do not use next/image for it. Dark logo for the paper
-    // header. Decorative: the link around it is named "Trilemma Foundation home".
+    // Fixed-size static asset. Hosts do not use next/image for it.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/foundation/logos/trilemma-foundation-logo-dark.png"
+      src="/foundation/symbol.svg"
       alt=""
-      width={1500}
-      height={303}
+      width={40}
+      height={40}
       className="foundation-logo-mark"
       loading="eager"
       decoding="sync"
@@ -282,51 +265,51 @@ export function FoundationHeader({
             {rightCtas.map(renderDesktop)}
           </nav>
         </noscript>
-      </div>
 
-      <nav
-        ref={menuRef}
-        id="mobile-navigation"
-        className="foundation-mobile"
-        data-open={open ? "true" : "false"}
-        aria-label="Mobile"
-        aria-hidden={!open}
-        inert={!open}
-      >
-        <div className="foundation-mobile-list">
-          {items.map((item, index) => {
-            const active = isItemActive(item, currentPath);
-            const isCta = item.type === "cta";
-            return (
-              <FoundationAnchor
-                key={item.id}
-                ref={index === 0 ? firstLinkRef : undefined}
-                href={item.href}
-                newTab={item.newTab}
-                LinkComponent={LinkComponent}
-                onClick={() =>
-                  handleNavigate(
-                    item.newTab === true,
-                    changesRoute(item, currentPath),
-                  )
-                }
-                className={
-                  isCta
-                    ? `foundation-focus foundation-cta foundation-cta--${item.variant ?? "secondary"}`
-                    : "foundation-focus foundation-mobile-link"
-                }
-                tabIndex={open ? 0 : -1}
-                aria-current={active ? "page" : undefined}
-              >
-                {item.label}
-              </FoundationAnchor>
-            );
-          })}
+        <nav
+          ref={menuRef}
+          id="mobile-navigation"
+          className="foundation-mobile"
+          data-open={open ? "true" : "false"}
+          aria-label="Mobile"
+          aria-hidden={!open}
+          inert={!open}
+        >
+          <div className="foundation-mobile-list">
+            {items.map((item, index) => {
+              const active = isItemActive(item, currentPath);
+              const isCta = item.type === "cta";
+              return (
+                <FoundationAnchor
+                  key={item.id}
+                  ref={index === 0 ? firstLinkRef : undefined}
+                  href={item.href}
+                  newTab={item.newTab}
+                  LinkComponent={LinkComponent}
+                  onClick={() =>
+                    handleNavigate(
+                      item.newTab === true,
+                      changesRoute(item, currentPath),
+                    )
+                  }
+                  className={
+                    isCta
+                      ? `foundation-focus foundation-cta foundation-cta--${item.variant}`
+                      : "foundation-focus foundation-mobile-link"
+                  }
+                  tabIndex={open ? 0 : -1}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {item.label}
+                </FoundationAnchor>
+              );
+            })}
+          </div>
           {extraSlot === "mobile" && extraActions ? (
             <div className="foundation-mobile-extras">{extraActions}</div>
           ) : null}
-        </div>
-      </nav>
+        </nav>
+      </div>
     </header>
   );
 }
