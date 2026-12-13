@@ -84,7 +84,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .build-pages { margin-top: 16px; }
 .build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: 10px; background: transparent; font: 500 16px/1.5 var(--tf-font-body); color: var(--tf-ink-black); cursor: pointer; }
 .build-pages .menu__list { list-style: none; margin: 0; padding: 0; }
-@media (min-width:1024px) { .build-search { width: 12.5rem; } }
+/* Between the desktop breakpoint and 1280px the header's right column is narrow; a 200px search wraps onto a second row. */
+@media (min-width:1024px) { .build-search { width: 11rem; } }
+@media (min-width:1280px) { .build-search { width: 12.5rem; } }
 .build-search mark,
 [class*='searchResultItem'] mark {
   background: none !important;
