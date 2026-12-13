@@ -34,13 +34,13 @@ export function FoundationFooter({
         <div className="foundation-footer-max">
           <div className="foundation-footer-top">
             <div className="foundation-footer-brand">
-              {/* Fixed-size static asset. Hosts do not use next/image for it. */}
+              {/* Fixed-size static asset. Hosts do not use next/image for it. White logo for the dark footer. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/foundation/wordmark.webp"
+                src="/foundation/logos/trilemma-foundation-logo-white.png"
                 alt="Trilemma Foundation"
-                width={120}
-                height={32}
+                width={1500}
+                height={303}
                 className="foundation-footer-logo"
                 loading="lazy"
                 decoding="async"

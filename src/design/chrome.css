@@ -1,11 +1,15 @@
 /* Foundation chrome. Shared by every Foundation site. Keep identical in all repositories.
- * Plain CSS, deliberately unlayered. Only --tf-* tokens from tokens.css are used.
+ * Plain CSS, deliberately unlayered. Uses the semantic --tf-* tokens from tokens.css only.
+ * The header is always light (paper) and the footer always dark (ink), whatever the host's
+ * theme: each sets its own semantic scope below. No shadows anywhere; focus is an outline.
  *
  * Resets target chrome-owned elements by class at normal specificity. They never match
  * host-supplied content (extraActions), and every component rule below comes later with
- * equal or higher specificity, so it wins over the reset. Link colours also cover :visited
- * and text decoration covers :hover, because host link rules (for example Infima) would
- * otherwise win on those states.
+ * equal or higher specificity, so it wins over the reset.
+ *
+ * Link colour is set for every state the chrome uses (rest, :visited, :hover, :focus-visible),
+ * and the hover and focus colours are scoped under .foundation-header or .foundation-footer.
+ * Host rules such as a:hover (0,1,1) or .prose a:hover (0,2,1) therefore cannot override them.
  */
 
 /* Resets */
@@ -78,12 +82,20 @@
   cursor: pointer;
 }
 
-/* Shells and tokens */
+/* Scopes and shells */
 
-.foundation-header,
-.foundation-footer {
-  --foundation-font-sans: Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-  font-family: var(--foundation-font-sans);
+/* Light scope for the header: paper surface, ink text, blue focus, gold accent. */
+.foundation-header {
+  --tf-bg: var(--tf-paper);
+  --tf-text: var(--tf-ink);
+  --tf-link-hover: var(--tf-blue);
+  --tf-border-control: var(--tf-slate);
+  --tf-focus: var(--tf-blue);
+  --tf-accent: var(--tf-gold);
+  --tf-accent-hover: var(--tf-gold-hover);
+  --tf-on-accent: var(--tf-indigo);
+  --foundation-header-height: var(--tf-header-height);
+  font-family: var(--tf-font-body);
   font-size: 1rem;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
@@ -93,28 +105,84 @@
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
   text-rendering: auto;
-}
-
-.foundation-header {
-  --foundation-header-height: var(--tf-header-height);
-  --foundation-ring-color: var(--tf-focus);
-  --foundation-ring-offset-color: var(--tf-surface-light);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: var(--tf-chrome-z);
   height: var(--foundation-header-height);
-  background-color: var(--tf-header);
-  color: var(--tf-on-light);
+  background-color: var(--tf-bg);
+  color: var(--tf-text);
 }
 
+/* Dark scope for the footer: ink surface, paper text, mist for secondary text, gold Labels
+ * and focus, periwinkle links. */
 .foundation-footer {
-  --foundation-ring-color: var(--tf-focus-dark);
-  --foundation-ring-offset-color: var(--tf-surface-dark);
-  background-color: var(--tf-surface-dark);
-  color: var(--tf-on-dark);
+  --tf-bg: var(--tf-ink);
+  --tf-text: var(--tf-paper);
+  --tf-text-muted: var(--tf-mist);
+  --tf-border: var(--tf-line-dark);
+  --tf-label: var(--tf-gold);
+  --tf-link: var(--tf-periwinkle);
+  --tf-link-hover: var(--tf-paper);
+  --tf-border-control: var(--tf-mist);
+  --tf-focus: var(--tf-gold);
+  font-family: var(--tf-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: auto;
+  background-color: var(--tf-bg);
+  color: var(--tf-text);
   border-top: 1px solid var(--tf-border);
+}
+
+/* Link colour on each state, scoped to the chrome (see the header comment at the top). */
+
+.foundation-header .foundation-nav-link,
+.foundation-header .foundation-nav-link:visited,
+.foundation-header .foundation-mobile-link,
+.foundation-header .foundation-mobile-link:visited {
+  color: var(--tf-text);
+}
+
+.foundation-header .foundation-nav-link:hover,
+.foundation-header .foundation-nav-link:focus-visible,
+.foundation-header .foundation-mobile-link:hover,
+.foundation-header .foundation-mobile-link:focus-visible {
+  color: var(--tf-link-hover);
+}
+
+.foundation-header .foundation-cta--primary:hover {
+  color: var(--tf-on-accent);
+}
+
+.foundation-header .foundation-cta--secondary:hover {
+  color: var(--tf-text);
+}
+
+.foundation-footer .foundation-legal-link,
+.foundation-footer .foundation-legal-link:visited {
+  color: var(--tf-link);
+}
+
+.foundation-footer .foundation-legal-link:hover,
+.foundation-footer .foundation-legal-link:focus-visible {
+  color: var(--tf-link-hover);
+  text-decoration: underline;
+}
+
+.foundation-footer .foundation-social-link,
+.foundation-footer .foundation-social-link:visited {
+  color: var(--tf-text);
+}
+
+.foundation-footer .foundation-social-link:hover,
+.foundation-footer .foundation-social-link:focus-visible {
+  color: var(--tf-link);
 }
 
 /* Container: Tailwind container widths, including the 375px step, with 16px / 24px gutters. */
@@ -154,20 +222,11 @@
   .foundation-container { max-width: 1536px; }
 }
 
-/* Focus: visible rings only, composed with the element's shadow like Tailwind's ring utilities. */
-
-.foundation-focus {
-  --foundation-ring-offset: 0 0 #0000;
-  --foundation-ring: 0 0 #0000;
-  --foundation-shadow: 0 0 #0000;
-  box-shadow: var(--foundation-ring-offset), var(--foundation-ring), var(--foundation-shadow);
-}
+/* Focus: a 2px outline in the focus colour with a 2px offset (the brand's focus rule). */
 
 .foundation-focus:focus-visible {
-  outline: 2px solid transparent;
+  outline: 2px solid var(--tf-focus);
   outline-offset: 2px;
-  --foundation-ring-offset: 0 0 0 2px var(--foundation-ring-offset-color);
-  --foundation-ring: 0 0 0 4px var(--foundation-ring-color);
 }
 
 /* Header layout */
@@ -211,10 +270,11 @@
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  border-radius: 0.625rem;
+  border-radius: var(--tf-radius-sm);
+  font-family: var(--tf-font-display);
   font-size: 1rem;
-  font-weight: 700;
-  color: var(--tf-ink-black);
+  font-weight: 600;
+  color: var(--tf-text);
 }
 
 .foundation-site-name-text {
@@ -225,8 +285,7 @@
 }
 
 .foundation-site-name:hover {
-  color: var(--tf-primary-navy);
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .foundation-nav--primary,
@@ -259,28 +318,36 @@
   margin-left: auto;
 }
 
+/* Current page: a 2px underline in the text colour, not a filled pill. */
 .foundation-nav-link,
 .foundation-nav-link:visited {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   white-space: nowrap;
-  border-radius: 0.625rem;
+  border-radius: var(--tf-radius-sm);
   padding-left: min(0.75rem, 12px);
   padding-right: min(0.75rem, 12px);
+  font-family: var(--tf-font-body);
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 500;
-  color: var(--tf-ink-black);
+  color: var(--tf-text);
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.foundation-nav-link:hover,
+.foundation-nav-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.375rem;
+}
+
 .foundation-nav-link[aria-current="page"] {
-  color: var(--tf-primary-navy);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.375rem;
 }
 
 .foundation-logo {
@@ -291,13 +358,13 @@
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  border-radius: 0.625rem;
+  border-radius: var(--tf-radius-sm);
 }
 
+/* Dark logo on the paper header. Wordmark artwork: sized by height, width follows. */
 .foundation-logo-mark {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.625rem;
+  width: auto;
+  height: 1.75rem;
 }
 
 .foundation-menu-button {
@@ -307,10 +374,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.625rem;
-  color: var(--tf-primary-navy);
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--tf-border-control);
+  border-radius: var(--tf-radius-sm);
+  color: var(--tf-text);
   touch-action: manipulation;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-duration: 150ms;
@@ -326,71 +394,81 @@
   line-height: 1.75rem;
 }
 
-/* Shared button styles for header and footer CTAs. */
+/* Targets are 40px, and 44px on touch screens. */
+@media (pointer: coarse) {
+  .foundation-nav-link,
+  .foundation-nav-link:visited,
+  .foundation-cta,
+  .foundation-cta:visited,
+  .foundation-menu-button {
+    min-height: 2.75rem;
+  }
+
+  .foundation-menu-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Shared button styles for header and footer CTAs. Flat: no shadow. Header CTAs are an ink
+ * outline unless the host sets variant "primary"; each page owns its single gold element. */
 
 .foundation-cta,
 .foundation-cta:visited {
-  --foundation-shadow: var(--tf-shadow-action);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   max-width: 100%;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
   padding-left: 16px;
   padding-right: 16px;
-  border: 1px solid var(--tf-ink-black);
-  border-radius: 0.625rem;
-  font-family: var(--foundation-font-sans);
+  border: 1px solid transparent;
+  border-radius: var(--tf-radius-sm);
+  font-family: var(--tf-font-body);
   font-size: 0.875rem;
   line-height: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: var(--foundation-ring-offset), var(--foundation-ring), var(--foundation-shadow);
-  transition-property: background-color, border-color, box-shadow, color, transform;
+  transition-property: background-color, border-color, color, transform;
   transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .foundation-cta--primary,
 .foundation-cta--primary:visited {
-  background-color: var(--tf-action-primary);
-  color: var(--tf-action-primary-foreground);
+  background-color: var(--tf-accent);
+  border-color: var(--tf-accent);
+  color: var(--tf-on-accent);
 }
 
 .foundation-cta--primary:hover {
-  background-color: var(--tf-action-primary-hover);
-  color: var(--tf-action-primary-hover-foreground);
+  background-color: var(--tf-accent-hover);
+  border-color: var(--tf-accent-hover);
+  color: var(--tf-on-accent);
   text-decoration: none;
 }
 
 .foundation-cta--secondary,
 .foundation-cta--secondary:visited {
-  background-color: var(--tf-action-secondary);
-  color: var(--tf-action-secondary-foreground);
+  background-color: transparent;
+  border-color: var(--tf-text);
+  color: var(--tf-text);
 }
 
 .foundation-cta--secondary:hover {
-  background-color: var(--tf-action-secondary-hover);
-  color: var(--tf-action-secondary-hover-foreground);
+  background-color: color-mix(in srgb, var(--tf-text) 6%, transparent);
+  color: var(--tf-text);
   text-decoration: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .foundation-cta:hover {
-    --foundation-shadow: 0 6px 8px rgba(10, 10, 20, 0.85);
-    transform: translateY(-0.125rem);
-  }
-}
-
 .foundation-cta:active {
-  --foundation-shadow: 0 2px 2px rgba(10, 10, 20, 0.9);
   transform: scale(0.98);
 }
 
@@ -407,7 +485,7 @@
   overflow-y: auto;
   padding-left: 1rem;
   padding-right: 1rem;
-  background-color: var(--tf-header);
+  background-color: var(--tf-bg);
   transition-property: opacity, transform;
   transition-duration: 200ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -448,21 +526,28 @@
   padding-bottom: 0.75rem;
   padding-left: 1rem;
   padding-right: 1rem;
-  border-radius: 0.625rem;
+  border-radius: var(--tf-radius-sm);
+  font-family: var(--tf-font-body);
   font-size: 1rem;
   line-height: 1.5rem;
   font-weight: 500;
-  color: var(--tf-ink-black);
+  color: var(--tf-text);
   touch-action: manipulation;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.foundation-mobile-link:hover,
+.foundation-mobile-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.375rem;
+}
+
 .foundation-mobile-link[aria-current="page"] {
-  color: var(--tf-primary-navy);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.375rem;
 }
 
 .foundation-mobile .foundation-cta {
@@ -498,6 +583,7 @@
   align-items: center;
 }
 
+/* White logo on the ink footer. */
 .foundation-footer-logo {
   height: 1.75rem;
   width: auto;
@@ -527,8 +613,8 @@
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  border-radius: 0.625rem;
-  color: var(--tf-white);
+  border-radius: var(--tf-radius-sm);
+  color: var(--tf-text);
   touch-action: manipulation;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-duration: 150ms;
@@ -536,10 +622,11 @@
 }
 
 .foundation-social-link:hover {
-  color: var(--tf-action-secondary-hover);
+  color: var(--tf-link);
   text-decoration: none;
 }
 
+/* Icons are masks filled with currentColor, so they take the footer text colour. */
 .foundation-social-icon {
   display: block;
   width: 1.25rem;
@@ -580,8 +667,10 @@
 .foundation-disclosure {
   margin-top: 1.5rem;
   max-width: 42rem;
+  font-family: var(--tf-font-body);
   font-size: 0.875rem;
   line-height: 1.625;
+  color: var(--tf-text-muted);
   overflow-wrap: break-word;
 }
 
@@ -589,9 +678,23 @@
   margin-top: 0.5rem;
 }
 
-.foundation-disclosure-title,
-.foundation-disclosure-label {
+.foundation-disclosure-title {
+  font-family: var(--tf-font-display);
+  font-size: 1rem;
   font-weight: 600;
+  color: var(--tf-text);
+}
+
+/* Label style (Poppins 600, 12px caps, 0.18em tracking) in gold on dark. */
+.foundation-disclosure-label {
+  display: block;
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-text-label);
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: var(--tf-tracking-label);
+  text-transform: uppercase;
+  color: var(--tf-label);
 }
 
 .foundation-disclosure-address {
@@ -619,6 +722,7 @@
 .foundation-copyright {
   font-size: 0.75rem;
   line-height: 1rem;
+  color: var(--tf-text-muted);
 }
 
 .foundation-legal {
@@ -629,6 +733,7 @@
   row-gap: 0.5rem;
 }
 
+/* Links on dark are periwinkle, underlined on hover. */
 .foundation-legal-link,
 .foundation-legal-link:visited {
   display: flex;
@@ -638,10 +743,10 @@
   min-height: 2.75rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
-  border-radius: 0.625rem;
+  border-radius: var(--tf-radius-sm);
   font-size: 0.75rem;
   line-height: 1rem;
-  color: var(--tf-ghost-white);
+  color: var(--tf-link);
   touch-action: manipulation;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-duration: 150ms;
@@ -649,8 +754,8 @@
 }
 
 .foundation-legal-link:hover {
-  color: var(--tf-action-secondary-hover);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
 }
 
 .foundation-sr-only {
@@ -674,8 +779,7 @@
   }
 
   .foundation-logo-mark {
-    width: 2.5rem;
-    height: 2.5rem;
+    height: 2rem;
   }
 
   .foundation-footer-inner {

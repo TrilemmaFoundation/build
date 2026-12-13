@@ -2,7 +2,7 @@
   "name": "build",
   "version": "0.1.0",
   "private": true,
-  "description": "Build Trilemma \u2014 open knowledge hub for microproducts (Docusaurus)",
+  "description": "Build Trilemma — open knowledge hub for microproducts (Docusaurus)",
   "scripts": {
     "predev": "node scripts/clear-dev-cache.mjs && node scripts/generate-agent-docs.mjs && node scripts/generate-llms-full.mjs",
     "dev": "docusaurus start",
@@ -27,7 +27,8 @@
     "test": "jest && npm run test:scripts",
     "test:coverage": "jest --coverage && npm run test:scripts:coverage",
     "check:design": "node scripts/check-design-contract.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:brand": "node scripts/check-brand.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",

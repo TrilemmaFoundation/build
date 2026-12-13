@@ -18,7 +18,9 @@ interface FoundationItemBase {
 
 export type FoundationHeaderItem =
   | (FoundationItemBase & { type: "link" })
-  | (FoundationItemBase & { type: "cta"; variant: "primary" | "secondary" });
+  // Secondary (ink outline) unless the host opts into the gold fill with "primary". A page's
+  // single gold element belongs to the page, so the header takes it only when asked.
+  | (FoundationItemBase & { type: "cta"; variant?: "primary" | "secondary" });
 
 export interface FoundationHeaderProps {
   items: readonly FoundationHeaderItem[];
@@ -157,7 +159,7 @@ export function FoundationHeader({
     const active = isItemActive(item, currentPath);
     const className =
       item.type === "cta"
-        ? `foundation-focus foundation-cta foundation-cta--${item.variant}`
+        ? `foundation-focus foundation-cta foundation-cta--${item.variant ?? "secondary"}`
         : "foundation-focus foundation-nav-link";
     return (
       <FoundationAnchor
@@ -174,13 +176,14 @@ export function FoundationHeader({
   };
 
   const logoMark = (
-    // Fixed-size static asset. Hosts do not use next/image for it.
+    // Fixed-size static asset. Hosts do not use next/image for it. Dark logo for the paper
+    // header. Decorative: the link around it is named "Trilemma Foundation home".
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/foundation/symbol.svg"
+      src="/foundation/logos/trilemma-foundation-logo-dark.png"
       alt=""
-      width={40}
-      height={40}
+      width={1500}
+      height={303}
       className="foundation-logo-mark"
       loading="eager"
       decoding="sync"
@@ -294,7 +297,7 @@ export function FoundationHeader({
                   }
                   className={
                     isCta
-                      ? `foundation-focus foundation-cta foundation-cta--${item.variant}`
+                      ? `foundation-focus foundation-cta foundation-cta--${item.variant ?? "secondary"}`
                       : "foundation-focus foundation-mobile-link"
                   }
                   tabIndex={open ? 0 : -1}
