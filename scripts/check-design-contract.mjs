@@ -30,7 +30,7 @@ const CANONICAL = {
     "FoundationFooter.tsx": "67268bb3fae06b5596b45db7970a3d50eac1d73125bb76663e9bcaa8691b4374",
     "FoundationHeader.tsx": "0300558de8d00201589989303d9e68e3fe4ad5053f37f34a7a6dab1b6671b4d1",
     "FoundationLink.tsx": "ae973ab3129d8f63b51cb973b0c7044cf6e8abe40f19548f72c99d1f32f548a3",
-    "README.md": "51e6e8c304717b4bd0c0c60caca1003118f9e2fff1d27548dbe36008a4ced0fb",
+    "README.md": "00e3f11022532b2b9b7595bb14100e5cb22f463cd50628abbbdfb9f0dbbf5d30",
     "assets/fonts/OFL-Inter.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
     "assets/fonts/OFL-Poppins.txt": "6be04893d770899a015649c7aa3b582f871b272f8747a92b78b17c3e5c8b2573",
     "assets/fonts/inter-latin-400-normal.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
@@ -46,7 +46,7 @@ const CANONICAL = {
     "assets/social/mail.svg": "996f2ff6f1bc543ee5d421a5077a930bcf63a131d303416c5163696f19d040bd",
     "assets/social/x.svg": "693e68863eceb8dc9f72e2acd386ab9c20a10858dab2c076212f7084cb7a32fe",
     "assets/social/youtube.svg": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c",
-    "chrome.css": "d02963a318336e31ca7b3d14c833d89acf917a72649b8d51af1c15826a94a226",
+    "chrome.css": "e4b4721ce616a3b37f49fdeb7ac61649482d1b5c84b4a19806b84e0f72351755",
     "navigation.json": "1dc6d5556abc163c0e03b4aade9436f858b565c89058d91e815735c1bad7ac0f",
     "tokens.css": "c2e86ef1fab6f5431ac3d0480d2cd757135ee37f619bfffbb3ce9ecc21273a6c",
     "useFoundationMenu.ts": "59610d156150f61f59cacb4d9edf9478c750b080db49a5f097ac678164414a1c"
@@ -177,13 +177,19 @@ function checkHostStyles(root) {
     );
     const stylesheet = resolve(root, file);
     const source = readFileSync(stylesheet, "utf8");
-    // Resolved against the stylesheet, so an import must reach a design/ folder, not merely share a
-    // basename with one. Aliased paths such as @/design/tokens.css still end in design/tokens.css.
-    const imports = cssPreludeImports(source).map((target) =>
-      resolve(stylesheet, "..", target.split(/[?#]/, 1)[0]),
-    );
-    const isDesignFile = (name) => (path) =>
-      path.split(sep).slice(-2).join("/") === `design/${name}`;
+    // A relative import must resolve to this repository's src/design, so a sibling legacy/design/
+    // folder does not count. A non-relative alias such as @/design/tokens.css is matched by its
+    // last two path segments, since its prefix is bundler configuration.
+    const isDesignFile = (name) => (target) => {
+      const bare = target.split(/[?#]/, 1)[0];
+      if (bare.startsWith("./") || bare.startsWith("../")) {
+        return (
+          resolve(stylesheet, "..", bare) === resolve(root, "src/design", name)
+        );
+      }
+      return bare.split("/").slice(-2).join("/") === `design/${name}`;
+    };
+    const imports = cssPreludeImports(source);
     const tokens = imports.findIndex(isDesignFile("tokens.css"));
     const chrome = imports.findIndex(isDesignFile("chrome.css"));
     assert.ok(tokens !== -1, `${file}: must import tokens.css`);

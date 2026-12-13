@@ -279,14 +279,18 @@
   color: var(--tf-text);
 }
 
-/* The name wraps by whole word and never breaks inside a word. It is clamped to three lines,
- * which fit the bar at every text size (3 x 1.2em is under 3.5rem and 4rem). A word wider than
- * the box, and any text past the third line, end in an ellipsis. The full name stays in the DOM. */
+/* The name wraps by whole word and never breaks inside a word. The full name stays in the DOM. */
 .foundation-site-name-text {
   min-width: 0;
   line-height: 1.2;
   overflow-wrap: normal;
   white-space: normal;
+}
+
+/* In the bar the name is clamped to three lines, which fit the bar at every text size (3 x 1.2em
+ * is under 3.5rem and 4rem). A word wider than the box, and text past the third line, end in an
+ * ellipsis. The <noscript> row is in flow outside the bar and is not clamped. */
+.foundation-header-inner .foundation-site-name-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -380,7 +384,7 @@
 
 /* Phones: the wordmark keeps a fixed height, so text size does not widen it into the site name.
  * 25px is about 124px wide, above the brand's 120px minimum for the full logo. The name is 14px.
- * Its text wraps onto more lines and breaks inside a word only as a last resort. */
+ * Its text wraps by whole word and never breaks inside a word. */
 @media (max-width: 639.98px) {
   .foundation-logo-mark {
     height: 25px;

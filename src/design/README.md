@@ -120,11 +120,12 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
     than the box and ends in an ellipsis.
   - At 200% text the bar is 112px high, the gap is 12px and the menu is 44px. "2026" reads in full
     at 320px (name box 68px, gap 14px), 360px and 390px. "Talent Trilemma", "Build Trilemma" and
-    "Trilemma Breakthrough" stay inside the bar. At 320px the name box is 70px wide, and "Talent
-    Trilemma" shows as "Tal…" and "Tril…". The name box is 90px wide at 360px and 98px at 390px.
-  - Known limit: at 200% text on narrow phones, long names are clamped with an ellipsis rather than
-    shown in full. Use a short site name, or leave it off at large text sizes, if it must read in
-    full.
+    "Trilemma Breakthrough" stay inside the bar. Their name boxes are 70px wide at 320px, 90px at
+    360px and 98px at 390px. A word wider than the box is ellipsized.
+  - WCAG 1.4.4 (Resize text) deviation: at 200% text on phones 390px wide and narrower, a long site
+    name is ellipsized, so the visible name is incomplete. The full name stays the link's text and
+    accessible name. Hosts that need the name readable at 200% text on those phones should use a
+    short site name (one that reads in full, such as "2026"), or leave the site name off.
 
   At 1024px, beside a site name, the desktop primary links wrap out of the bar. Hosts with long
   names should check that width too.
