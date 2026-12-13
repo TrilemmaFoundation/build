@@ -11,7 +11,7 @@ const codeTheme = {
   plain: { color: 'var(--tf-text)', backgroundColor: 'var(--tf-surface)' },
   styles: [
     { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: 'var(--tf-text-muted)' } },
-    { types: ['keyword', 'boolean', 'number', 'property', 'tag'], style: { color: 'var(--tf-link)' } },
+    { types: ['keyword', 'boolean', 'number', 'property', 'tag'], style: { color: 'var(--tf-indigo)' } },
     { types: ['string', 'function', 'class-name', 'builtin'], style: { color: 'var(--tf-text)' } },
   ],
 };
