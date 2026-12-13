@@ -72,9 +72,9 @@ function HeaderSearch() {
 // Docusaurus fills the docs sidebar only on mobile widths; elsewhere there is nothing to show.
 // A button (not <details>) keeps the menu's focus trap in step with the DOM: the trap's
 // focusable list does not include summary elements.
-function PagesDisclosure() {
+// The open state is owned by Navbar: the header remounts its extras when the row and the menu swap.
+function PagesDisclosure({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { content } = useNavbarSecondaryMenu();
-  const [open, setOpen] = useState(false);
   if (!content) return null;
   return (
     <div
@@ -86,7 +86,7 @@ function PagesDisclosure() {
         if (href && leavesCurrentPage(href)) focusMainAfterRoute = true;
       }}
     >
-      <button type="button" className="build-pages-toggle" aria-expanded={open} aria-controls="build-pages-list" onClick={() => setOpen(current => !current)}>
+      <button type="button" className="build-pages-toggle" aria-expanded={open} aria-controls="build-pages-list" onClick={onToggle}>
         Pages
       </button>
       <div id="build-pages-list" hidden={!open}>{content}</div>
@@ -94,15 +94,9 @@ function PagesDisclosure() {
   );
 }
 
-const extraActions = (
-  <>
-    <HeaderSearch />
-    <PagesDisclosure />
-  </>
-);
-
 export default function Navbar() {
   const { pathname } = useLocation();
+  const [pagesOpen, setPagesOpen] = useState(false);
 
   // A mobile menu link or Pages link starts a route change; the new page's <main> takes focus.
   // Docusaurus can keep the old page mounted while the next one loads, and the menu's inert lock
@@ -136,7 +130,12 @@ export default function Navbar() {
         siteName="Build Trilemma"
         siteHref="/"
         LinkComponent={HeaderLink}
-        extraActions={extraActions}
+        extraActions={(
+          <>
+            <HeaderSearch />
+            <PagesDisclosure open={pagesOpen} onToggle={() => setPagesOpen(current => !current)} />
+          </>
+        )}
         inertTargets={INERT_TARGETS}
       />
     </div>

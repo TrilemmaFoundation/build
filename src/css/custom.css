@@ -1,37 +1,34 @@
-@import '@fontsource/roboto/latin-400.css';
-@import '@fontsource/roboto/latin-500.css';
-@import '@fontsource/roboto/latin-600.css';
-@import '@fontsource/roboto/latin-700.css';
-@import '@fontsource/roboto/latin-800.css';
 @import '../design/tokens.css';
 @import '../design/chrome.css';
 
 :root, html[data-theme='light'], html[data-theme='dark'] {
   color-scheme: light;
   --ifm-color-scheme: light;
-  --ifm-color-primary: var(--tf-azure-bold);
-  --ifm-color-primary-dark: var(--tf-primary-navy);
-  --ifm-color-primary-darker: var(--tf-primary-navy);
-  --ifm-color-primary-darkest: var(--tf-primary-navy);
-  --ifm-color-primary-light: var(--tf-azure-bold);
-  --ifm-color-primary-lighter: var(--tf-soft-periwinkle);
-  --ifm-color-primary-lightest: var(--tf-soft-periwinkle);
+  --ifm-color-primary: var(--tf-blue);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--tf-blue) 85%, var(--tf-ink));
+  --ifm-color-primary-darker: color-mix(in srgb, var(--tf-blue) 75%, var(--tf-ink));
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--tf-blue) 55%, var(--tf-ink));
+  --ifm-color-primary-light: color-mix(in srgb, var(--tf-blue) 85%, var(--tf-paper));
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--tf-blue) 60%, var(--tf-paper));
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--tf-blue) 25%, var(--tf-paper));
   --ifm-color-primary-contrast-background: var(--tf-ghost-white);
   --ifm-color-primary-contrast-foreground: var(--tf-primary-navy);
-  --ifm-font-family-base: Roboto, system-ui, sans-serif;
+  --ifm-font-family-base: var(--tf-font-body);
+  --ifm-heading-font-family: var(--tf-font-display);
   --ifm-font-size-base: 16px;
   --ifm-line-height-base: 1.625;
-  --ifm-font-color-base: var(--tf-ink-black);
+  --ifm-heading-line-height: 1.1;
+  --ifm-font-color-base: var(--tf-text);
   --ifm-font-color-secondary: var(--tf-primary-navy);
   --ifm-heading-color: var(--tf-primary-navy);
   --ifm-heading-font-weight: 700;
-  --ifm-color-content: var(--tf-ink-black);
+  --ifm-color-content: var(--tf-text);
   --ifm-color-content-secondary: var(--tf-primary-navy);
-  --ifm-background-color: var(--tf-ghost-white);
-  --ifm-background-surface-color: var(--tf-ghost-white);
+  --ifm-background-color: var(--tf-bg);
+  --ifm-background-surface-color: var(--tf-surface);
   --ifm-navbar-height: var(--foundation-shell-height, var(--tf-header-height));
-  --ifm-link-color: var(--tf-azure-bold);
-  --ifm-link-hover-color: var(--tf-primary-navy);
+  --ifm-link-color: var(--tf-link);
+  --ifm-link-hover-color: var(--tf-link-hover);
   --ifm-menu-color: var(--tf-primary-navy);
   --ifm-menu-color-active: var(--tf-primary-navy);
   --ifm-menu-color-background-active: color-mix(in srgb, var(--tf-soft-periwinkle) 18%, transparent);
@@ -41,23 +38,23 @@
   --ifm-toc-link-color: var(--tf-primary-navy);
   --ifm-toc-border-color: var(--tf-soft-periwinkle);
   --ifm-card-background-color: var(--tf-ghost-white);
-  --ifm-code-background: color-mix(in srgb, var(--tf-soft-periwinkle) 12%, var(--tf-ghost-white));
+  --ifm-code-background: color-mix(in srgb, var(--tf-soft-periwinkle) 8%, var(--tf-surface));
   --ifm-table-border-color: var(--tf-soft-periwinkle);
   --ifm-table-stripe-background: var(--ifm-code-background);
   --ifm-hr-background-color: var(--tf-soft-periwinkle);
   --ifm-blockquote-color: var(--tf-primary-navy);
   --ifm-blockquote-border-color: var(--tf-soft-periwinkle);
-  --ifm-global-radius: 10px;
-  --ifm-card-border-radius: 16px;
-  --ifm-global-shadow-lw: 0 4px 12px rgba(10, 10, 20, .08);
-  --ifm-global-shadow-md: 0 12px 32px rgba(10, 10, 20, .08);
+  --ifm-global-radius: var(--tf-radius-button);
+  --ifm-card-border-radius: var(--tf-radius-card);
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
   --ifm-container-width: 74rem;
   --ifm-container-width-xl: 80rem;
   --ifm-navbar-search-input-background-color: var(--ifm-code-background);
   --ifm-navbar-search-input-color: var(--tf-ink-black);
   --ifm-navbar-search-input-placeholder-color: var(--tf-primary-navy);
   --search-local-modal-background: var(--tf-ghost-white);
-  --search-local-modal-shadow: 0 18px 48px rgba(10,10,20,.18);
+  --search-local-modal-shadow: none;
   --search-local-hit-background: var(--tf-ghost-white);
   --search-local-hit-shadow: none;
   --search-local-hit-color: var(--tf-ink-black);
@@ -70,21 +67,28 @@ html { scroll-padding-top: calc(var(--ifm-navbar-height) + 16px); }
 body, .main-wrapper { background: var(--tf-ghost-white); color: var(--tf-ink-black); overflow-wrap: break-word; }
 /* Infima sizes .navbar to --ifm-navbar-height; the wrapper only holds the shared header's place. */
 .navbar { padding: 0; background: transparent; box-shadow: none; }
-h1,h2,h3,h4 { letter-spacing: -.025em; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--tf-font-display); line-height: 1.1; }
+h1, h2, h3 { font-weight: 700; }
+h4, h5, h6 { font-weight: 600; }
+h1, h2 { letter-spacing: -0.01em; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--tf-azure-bold); outline-offset: 2px; }
 /* Keep hidden tab cues inside the link's scrolling container. */
 .theme-doc-markdown a:has(> .foundation-sr-only) { position: relative; }
 .build-search { min-width: 0; }
 .build-search .navbar__search { width: 100%; margin: 0; padding: 0; }
-.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; font-size: 14px; }
+.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: var(--tf-radius-button); font-size: 14px; }
+.build-search [class*='searchHint'] { box-shadow: none; border-color: var(--tf-border-control); }
 .build-search [class*='dropdownMenu'] { max-height: calc(100dvh - var(--ifm-navbar-height) - 16px); overflow-y: auto; overscroll-behavior: contain; }
-/* In the menu panel the results flow below the input, so the panel scrolls them into view.
+/* In the menu panel (data-row='menu') the results flow below the input, so the panel scrolls them into view.
    The plugin sets inline positioning, hence !important. */
-@media (max-width:1023px) { .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; } }
+.foundation-header[data-row='menu'] .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; }
 .build-pages { margin-top: 16px; }
-.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: 10px; background: transparent; font: 500 16px/1.5 Roboto, system-ui, sans-serif; color: var(--tf-ink-black); cursor: pointer; }
+.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: var(--tf-radius-button); background: transparent; font: 500 16px/1.5 var(--tf-font-body); color: var(--tf-ink-black); cursor: pointer; }
 .build-pages .menu__list { list-style: none; margin: 0; padding: 0; }
-@media (min-width:1024px) { .build-search { width: 12.5rem; } }
+/* The desktop row (data-row='desktop') stays on one line: the search shrinks to its minimum before anything wraps. contain stops the input's intrinsic width from sizing the group. */
+.foundation-header[data-row='desktop'] .foundation-nav--actions { flex-wrap: nowrap; }
+.foundation-header[data-row='desktop'] .foundation-nav--actions > .foundation-cta-group { flex: 1 1 auto; }
+.foundation-header[data-row='desktop'] .build-search { flex: 1 1 7rem; min-width: 7rem; max-width: 12.5rem; contain: inline-size; }
 .build-search mark,
 [class*='searchResultItem'] mark {
   background: none !important;
@@ -93,7 +97,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .theme-doc-sidebar-container { border-right: 1px solid var(--tf-soft-periwinkle); }
 .theme-doc-sidebar-menu { padding: 16px; }
-.menu__link { border-radius: 10px; }
+.menu__link { border-radius: var(--tf-radius-button); }
 .menu__link--active { font-weight: 700; }
 .theme-doc-markdown, .theme-doc-footer, .pagination-nav { max-width: var(--tf-width-reading); margin-inline: auto; }
 article:has(table) :is(.theme-doc-markdown, .theme-doc-footer),
@@ -115,17 +119,18 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
 .theme-doc-markdown :is(pre, code) { font-family: var(--ifm-font-family-monospace); }
 .theme-doc-markdown pre { max-width: 100%; overflow-x: auto; }
 .theme-doc-markdown :is(img,svg) { max-width: 100%; }
+.theme-doc-markdown a:not(.button):not(.bt-hero-button) { text-decoration: underline; }
 .theme-doc-markdown blockquote a { text-decoration: underline; }
 .theme-doc-breadcrumbs { margin-bottom: 24px; }
 .table-of-contents { font-size: 14px; }
 .table-of-contents__link { display: inline-block; padding-block: 4px; }
-.pagination-nav__link { border-radius: 16px; border-color: var(--tf-soft-periwinkle); padding: 20px; }
+.pagination-nav__link { border-radius: var(--tf-radius-card); border-color: var(--tf-soft-periwinkle); padding: 20px; }
 .pagination-nav__link:hover { border-color: var(--tf-azure-bold); background: var(--ifm-code-background); }
-.theme-admonition { border-radius: 16px; color: var(--tf-ink-black); }
-.button, .bt-hero-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--tf-ink-black); border-radius: 10px; padding: 8px 20px; font-weight: 700; line-height: 1.5; text-decoration: none; box-shadow: var(--tf-shadow-action); transition: background-color 150ms, color 150ms, box-shadow 150ms, transform 150ms; }
+.theme-admonition { border-radius: var(--tf-radius-card); color: var(--tf-ink-black); }
+.button, .bt-hero-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--tf-ink-black); border-radius: var(--tf-radius-button); padding: 8px 20px; font-weight: 700; line-height: 1.5; text-decoration: none; box-shadow: var(--tf-shadow-action); transition: background-color 150ms, color 150ms, box-shadow 150ms, transform 150ms; }
 .button.button--primary, .bt-hero-button--primary { background: var(--tf-soft-periwinkle); color: var(--tf-primary-navy); }
 .button.button--primary:hover, .bt-hero-button--primary:hover { background: var(--tf-azure-bold); color: var(--tf-ghost-white); text-decoration: none; }
-.button.button--secondary, .bt-hero-button--agents { background: var(--tf-peach-glow); color: var(--tf-primary-navy); }
+.button.button--secondary, .bt-hero-button--agents { background: var(--tf-peach-glow); color: var(--tf-primary-navy); border: 1px solid var(--tf-action-secondary-border); }
 .button.button--secondary:hover, .bt-hero-button--agents:hover { background: var(--tf-digital-amber); color: var(--tf-primary-navy); text-decoration: none; }
 .bt-shell { min-height: calc(100dvh - var(--ifm-navbar-height)); display: grid; align-items: center; background: var(--tf-primary-navy); color: var(--tf-ghost-white); }
 .bt-page { max-width: 80rem; width: 100%; margin: auto; padding: 80px 16px; }
@@ -136,9 +141,9 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
 .bt-hero-button { min-height: 52px; padding: 12px 24px; font-size: 20px; }
 @media (min-width:640px) { .bt-page { padding: 96px 24px; } .bt-shell h1 { font-size: 60px; } .bt-hero-button { font-size: 24px; } }
 @media (min-width:1024px) { .bt-page { padding:112px 32px; } .bt-shell h1 { font-size:72px; } }
-@media (prefers-reduced-motion: no-preference) { .button:hover, .bt-hero-button:hover { transform: translateY(-2px); box-shadow: 0 6px 8px rgba(10,10,20,.85); } }
+@media (prefers-reduced-motion: no-preference) { .button:hover, .bt-hero-button:hover { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 .theme-code-block button { min-width: 44px; min-height: 44px; }
-.theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; background: var(--tf-ghost-white); color: var(--tf-primary-navy); font: 700 14px/1.5 Roboto, sans-serif; }
+.theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-azure-bold); border-radius: var(--tf-radius-button); background: var(--tf-ghost-white); color: var(--tf-primary-navy); font: 700 14px/1.5 var(--tf-font-body); }
 .theme-code-block .code-copy-button:hover { background: var(--tf-peach-glow); }

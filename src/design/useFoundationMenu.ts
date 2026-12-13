@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 
-const DESKTOP_BREAKPOINT = 1024;
 const DEFAULT_SCROLL_CONTAINER = "page-scroll-container";
 const NO_INERT_TARGETS: readonly string[] = [];
 const HOST_DIALOG = '[role="dialog"], [aria-modal="true"], dialog[open]';
@@ -191,6 +190,22 @@ export function useFoundationScrollLock(
   }, [isLocked, scrollContainerId, inertKey, skipRestoreRef]);
 }
 
+/**
+ * True when the desktop row is laid out. chrome.css decides it with a container query on the bar,
+ * so this reads the computed display of the row instead of repeating the width threshold.
+ */
+export function isDesktopLayout(header: HTMLElement | null): boolean {
+  const actions = header?.querySelector<HTMLElement>(
+    ".foundation-nav--actions",
+  );
+  return actions ? window.getComputedStyle(actions).display !== "none" : true;
+}
+
+/** The bar, the query container for the desktop row, or null when there is no header. */
+export function headerBar(header: HTMLElement | null): HTMLElement | null {
+  return header?.querySelector<HTMLElement>(".foundation-header-bar") ?? null;
+}
+
 export function useFoundationMenu({
   currentPath,
   onMenuChange,
@@ -325,8 +340,10 @@ export function useFoundationMenu({
   }, [closeAndRestoreFocus, open]);
 
   useEffect(() => {
-    const handleResize = () => {
-      const isDesktop = window.innerWidth >= DESKTOP_BREAKPOINT;
+    // Runs on window resize, and when the header's size changes: the desktop row also depends on
+    // the root font size, which changes neither the viewport nor a window resize event.
+    const checkLayout = () => {
+      const isDesktop = isDesktopLayout(headerRef.current);
       const previous = desktopRef.current;
       desktopRef.current = isDesktop;
 
@@ -336,15 +353,29 @@ export function useFoundationMenu({
 
       if (isDesktop && open) {
         setOpen(false);
-        const activeItem =
-          headerRef.current?.querySelector<HTMLElement>(ACTIVE_DESKTOP_ITEM);
-        (activeItem ?? logoRef.current)?.focus();
+        // Focus stays where it is when a host dialog holds it, as it does for Escape and outside clicks.
+        if (!isInHostDialog(document.activeElement, headerRef.current)) {
+          const activeItem =
+            headerRef.current?.querySelector<HTMLElement>(ACTIVE_DESKTOP_ITEM);
+          (activeItem ?? logoRef.current)?.focus();
+        }
       }
     };
 
-    desktopRef.current = window.innerWidth >= DESKTOP_BREAKPOINT;
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const header = headerRef.current;
+    desktopRef.current = isDesktopLayout(header);
+    window.addEventListener("resize", checkLayout);
+    const observer =
+      typeof ResizeObserver === "undefined" || !header
+        ? null
+        : new ResizeObserver(checkLayout);
+    // The bar is the query container, so its size is what changes the row.
+    const bar = headerBar(header) ?? header;
+    if (bar) observer?.observe(bar);
+    return () => {
+      window.removeEventListener("resize", checkLayout);
+      observer?.disconnect();
+    };
   }, [open]);
 
   return {

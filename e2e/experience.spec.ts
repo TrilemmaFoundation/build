@@ -28,11 +28,12 @@ test('production CSP self-hosts fonts and permits Vercel Analytics', async ({ pa
     await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': csp}});
   });
   await page.goto('/');
-  const robotoLoaded = await page.evaluate(async () => {
+  const loadedFamilies = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].some(font => font.family.toLowerCase().includes('roboto'));
+    return [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family.toLowerCase());
   });
-  expect(robotoLoaded).toBe(true);
+  expect(loadedFamilies.some(family => family.includes('inter'))).toBe(true);
+  expect(loadedFamilies.some(family => family.includes('poppins'))).toBe(true);
   expect(await page.evaluate(() => window.fontPolicyViolations)).toEqual([]);
 });
 
@@ -298,8 +299,8 @@ test('light surfaces and primary hover remain accessible', async ({ page }) => {
   await expect(page.locator('h1')).toHaveCount(1);
   const primary = page.locator('.bt-hero-button--primary');
   await primary.hover();
-  await expect(primary).toHaveCSS('color', 'rgb(241, 241, 249)');
-  await expect(primary).toHaveCSS('background-color', 'rgb(88, 88, 200)');
+  await expect(primary).toHaveCSS('color', 'rgb(246, 245, 240)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(60, 87, 246)');
   for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -518,22 +519,26 @@ test('code copy announces success and recovers from denied clipboard access', as
 
 
 test('search selection is readable and every suggestion remains reachable on short screens', async ({ page }, info) => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1024, height: 600 }]) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1024, height: 600 }, { width: 1280, height: 600 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/docs/request-for-microproducts');
-    if (viewport.width < 1024) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+    // The search is in the desktop row only while the row shows (1280px at 100% text); otherwise it is in the menu panel.
+    const header = page.locator('header.foundation-header');
+    await expect(header).toHaveAttribute('data-row', /^(desktop|menu)$/);
+    const inRow = (await header.getAttribute('data-row')) === 'desktop';
+    if (!inRow) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
     const search = page.getByRole('textbox', { name: 'Search', exact: true });
-    await expect(search).toHaveCSS('border-color', 'rgb(88, 88, 200)');
+    await expect(search).toHaveCSS('border-color', 'rgb(60, 87, 246)');
     await search.fill('data');
     const suggestions = page.getByRole('option');
     await expect(suggestions.first()).toBeVisible();
     const selected = page.locator('[class*="suggestion"][class*="cursor"]');
-    await expect(selected).toHaveCSS('color', 'rgb(241, 241, 249)');
-    await expect(selected).toHaveCSS('background-color', 'rgb(88, 88, 200)');
+    await expect(selected).toHaveCSS('color', 'rgb(246, 245, 240)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(60, 87, 246)');
     const dropdown = page.locator('[class*="dropdownMenu"]');
-    // Below 1024px the results scroll inside the menu panel, so only their top must be on screen;
+    // In the menu panel the results scroll inside the panel, so only their top must be on screen;
     // the keyboard loop below still brings every suggestion into view.
-    if (viewport.width >= 1024) await expect(dropdown).toBeInViewport({ ratio: 1 });
+    if (inRow) await expect(dropdown).toBeInViewport({ ratio: 1 });
     else await expect(dropdown).toBeInViewport();
     const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
     expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
@@ -543,12 +548,12 @@ test('search selection is readable and every suggestion remains reachable on sho
     await page.keyboard.press('Escape');
     await expect(dropdown).toBeHidden();
     // Escape closes the results only: the shared menu stays open and the input keeps focus.
-    if (viewport.width < 1024) await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'true');
+    if (!inRow) await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'true');
     await expect(page.locator('.build-search input')).toBeFocused();
     await page.keyboard.type(' licensing');
     await expect(dropdown).toBeVisible();
     await expect(page.getByRole('option').first()).toBeVisible();
-    if (viewport.width < 1024) {
+    if (!inRow) {
       // The results are open again: the first Escape closes them and the menu stays open.
       await page.keyboard.press('Escape');
       await expect(dropdown).toBeHidden();
@@ -567,19 +572,21 @@ test('search selection is readable and every suggestion remains reachable on sho
 test('only local navigation is rendered and offsets track the actual header height', async ({ page }) => {
   const labels = (selector: string) => page.locator(selector).evaluateAll(nodes => nodes.map(node => node.textContent?.trim()));
   for (const path of ['/', '/docs/request-for-microproducts']) {
-    for (const width of [320, 390, 768, 996, 997, 1023, 1024, 1280, 1536]) {
+    for (const width of [320, 390, 768, 996, 997, 1023, 1024, 1279, 1280, 1536]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(path);
       const header = page.locator('header.foundation-header');
       await expect(header).toBeVisible();
+      await expect(header).toHaveAttribute('data-row', /^(desktop|menu)$/);
       await expect(page.locator('.foundation-header-bar')).toHaveCount(1);
       await expect(header).not.toContainText(/Mentorship|Manifesto|Projects|Tournaments|Catalog|Playbook/);
       expect(await labels('.foundation-header .foundation-nav--primary a')).toEqual(['Humans', 'Agents']);
       expect(await labels('.foundation-header .foundation-nav--actions > a')).toEqual(['Templates', 'Showcase']);
-      expect(await labels('#mobile-navigation .foundation-mobile-list a')).toEqual(['Humans', 'Agents', 'Templates', 'Showcase']);
+      // Direct children only: the docs Pages list (local navigation) sits in the panel below 997px too.
+      expect(await labels('#mobile-navigation .foundation-mobile-list > a')).toEqual(['Humans', 'Agents', 'Templates', 'Showcase']);
       const box = await header.boundingBox();
       expect(box!.y).toBe(0);
-      if (width >= 1024) {
+      if (await header.getAttribute('data-row') === 'desktop') {
         await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeHidden();
       } else {
         await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeVisible();
@@ -592,4 +599,10 @@ test('only local navigation is rendered and offsets track the actual header heig
       }
     }
   }
+});
+
+test('running-text links are underlined and navigation links are not', async ({ page }) => {
+  await page.goto('/docs/request-for-microproducts');
+  await expect(page.locator('.theme-doc-markdown a').first()).toHaveCSS('text-decoration-line', 'underline');
+  await expect(page.locator('.foundation-nav--primary a', { hasText: 'Agents' })).toHaveCSS('text-decoration-line', 'none');
 });
