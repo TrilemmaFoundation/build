@@ -46,7 +46,7 @@ that travel with the checker, not against its own manifest alone.
   homeHref="/"               // www: "/"; subdomains: the Foundation origin
   siteName="Data"            // subdomains only; bold link at the start of the header
   siteHref="/"               // optional; defaults to homeHref
-  extraActions={<Search />}  // optional; mounted once (see Extra actions)
+  extraActions={<Search />}  // optional; rendered in one slot at a time (see Extra actions)
   LinkComponent={RouterLink} // optional host router link for internal hrefs
   onMenuChange={setOpen}     // optional
   scrollContainerId="page-scroll-container" // optional; default shown
@@ -72,6 +72,7 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
   (in Next, a client component). Define `LinkComponent` in a client module too, and pass it
   from that boundary.
 - **Automatic JSX runtime** and **`resolveJsonModule`** (`navigation.json` is imported by the footer).
+- **Container queries** (Chrome 105+, Safari 16+, Firefox 110+) for the header's desktop row.
 - **Global CSS** imports `tokens.css`, then `chrome.css`. `design.config.json` names the host's
   global CSS files (`hostStyles`); the checker asserts that order there.
 - **Hide the host's own navbar and drawer.** Docusaurus and other hosts with their own top navbar
@@ -101,8 +102,8 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
 
 - The site name and the primary links share one flex container in a single grid cell. Long
   labels wrap within that cell, so they cannot overlap each other or the site name, but a second
-  row can extend below the 3.5rem/4rem bar. Keep subdomain link labels short. At 1024px, four
-  long labels wrap (`scripts/check-header-overlap.mjs` checks the layout at 1024 and 1280).
+  row can extend below the 3.5rem/4rem bar. Keep subdomain link labels short. The desktop row
+  must fit on one line, so it has a width threshold (see Desktop row).
   The site name is at least 2.75rem (44px) high and wide. It wraps by whole word and never breaks
   inside a word. It is clamped to three lines, which fit the bar at every text size. A word wider
   than the box, and any text past the third line, end in an ellipsis. The name never extends
@@ -127,8 +128,29 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
     accessible name. Hosts that need the name readable at 200% text on those phones should use a
     short site name (one that reads in full, such as "2026"), or leave the site name off.
 
-  At 1024px, beside a site name, the desktop primary links wrap out of the bar. Hosts with long
-  names should check that width too.
+- **Desktop row.** The site name, the primary links, the extra actions and the CTAs are one row.
+  The menu button replaces the row while the bar is narrower than `70rem` (a container query on
+  `.foundation-header-bar` in `chrome.css`). The row's text, gaps and paddings are rem, so the
+  threshold moves with the root font size. The bar's content width is 976px at 1024 to 1279px
+  and 1232px from 1280px at 100% text, so the row shows from 1280px. At 125% it is 964px to
+  1279px and 1220px to 1535px (menu), and 1476px from 1536px (row). Measured budget at the row's
+  first width: 537px per side at 100% (1280px) and 639px per side at 125% (1536px). Four left
+  links with the site name `Data` need 473px at 100% and 557px at 125%. A 21-character site name
+  with four left links needs about 630px at 100% and does not fit. With three links it fits. The
+  checker (`scripts/check-header-overlap.mjs`) gates the real host configs and two composites
+  of real labels, so a host with a longer name or more links must shorten labels first.
+  Threshold checks: at 62rem the gate passes unchanged (every reachable bar width lands on the same
+  side as at 70rem). At 74rem the row never shows at 125% text at 1536px (the bar is 1476px), and
+  the gate fails on all ten configs there.
+  Ceiling: the bar's widest width is 1536px less 3rem of padding, so above about 131% text the row
+  needs more than that at every width, and the menu is used at any width.
+  The mobile panel is a direct child of the header, outside the bar. The bar is a size container, and
+  a container makes fixed descendants relative to itself in some engines, so the panel must not sit
+  inside it. The header sets `data-row` (desktop or menu), and CSS hides the panel in the desktop row.
+  In the open panel, CTAs span the panel below 640px. From 640px they size to their content (at most
+  22rem), start at the links' left edge, and keep the 44px height. Panel CTA text wraps, unlike the
+  desktop CTAs, and their padding is rem like the links', so labels stay inside their buttons and
+  line up with the links at 200% text.
 
 ## Footer
 
@@ -149,18 +171,23 @@ wider they sit in a wrapping flex row.
   `--foundation-shell-height` or `--tf-header-height`.
 - The link row is inside `<noscript>` in the header. Scripts never render it, so it appears only
   with JavaScript off. With JavaScript off, the noscript styles make the header static, hide the
-  bar and panel, and set `--tf-header-height` to 0 so offsets add no space. The row holds the
-  logo, the site name (subdomains), and every header item. `extraActions` need script and are not
-  in the row.
+  inner row (the logo, the links and the menu button) and the panel, and set `--tf-header-height`
+  to 0 so offsets add no space. No menu button is shown at any width with JavaScript off, so the
+  noscript row is the navigation at every width. The row holds the site name (subdomains) and every
+  header item. `extraActions` need script and are not in the row.
 - `e2e/no-script-navigation.spec.ts` checks reachability at 390px with JavaScript off, and that
   the prerendered header is fixed with no fallback row while scripts are blocked.
 
 ## Extra actions
 
-`extraActions` is mounted once. It goes in the desktop action group at 1024px and wider, and
-inside the mobile panel below 1024px. The first render and server output use the desktop group;
-after mount a `matchMedia("(min-width: 1024px)")` listener moves the node. Moving it remounts it,
-so keep its state outside the node.
+`extraActions` renders in one slot at a time, never both: the desktop action group while the desktop
+row is shown (see Desktop row), otherwise the mobile panel. The first render and server output use
+the desktop group. After mount, the header re-checks the row on window resize and when the bar's size changes (a
+ResizeObserver on `.foundation-header-bar`, the query container, where available), and moves the
+node. A move unmounts and remounts the node, so its own state (typed text, open panels, focus) is
+lost. A control with focus inside the extras loses focus on a move, and the header does not put it
+back. Keep that state in the host, above the header (in a provider or a parent component), and
+never only inside the extras.
 
 ## Mobile menu behaviour
 
@@ -181,7 +208,7 @@ so keep its state outside the node.
   element's prior `inert` state.
 - The offset is restored on close, unless the path changed while locked (Back/Forward). A mobile
   link that changes the route skips the restore, so async routers (Next App Router) do not jump.
-- The menu closes on route change and when the viewport crosses to desktop, moving focus to the
+- The menu closes on route change and when the desktop row appears, moving focus to the
   active desktop link (or the logo).
 - The mobile panel is `inert` while closed, and its links carry `tabIndex=-1`.
 
@@ -225,7 +252,11 @@ different asset strategy, which this contract does not provide.
   Test directories and test or spec files are skipped, as in `check:brand`. A path on another domain
   (`trilemma.foundation/symbol.svg`) does not match.
 - `design.config.json` holds per-repo settings. It is not checksummed.
-- `scripts/check-header-overlap.mjs`: site name and four left links at 1024px and 1280px.
+- `scripts/check-header-overlap.mjs` (part of `npm run check:all`): the host configs and two composites
+  at 390 to 1536px, at 100% and 125% text. It checks the row or menu against the threshold, that
+  nothing leaves the bar or overlaps, that the page does not overflow, 40px link heights in the row,
+  and the open menu panel's geometry (left 0, the viewport's width). Its build search and talent
+  account toggle are stand-ins with the hosts' sizes, not the hosts' DOM.
 - `scripts/visual-equality.mjs`: capture before and after a change, then compare www.
   Comparison requires the same nonempty set of PNG filenames in both directories.
 - `e2e/no-script-navigation.spec.ts` (preview build): prerendered header reachable at 390px.
@@ -264,7 +295,10 @@ different asset strategy, which this contract does not provide.
     Each host applies the token to its headings: `font-family: var(--tf-font-display)` on h1 to h6,
     Poppins 700 for h1 to h3, 600 for h4 to h6. Website_v2 does this in `src/index.css`. Docusaurus,
     Next and other hosts keep control of their own heading styles.
-12. **Verify.** Run `npm run check:design` in the host.
+12. **Row threshold.** The desktop row now switches at `70rem` on `.foundation-header-bar` (1280px
+    at 100% text, 1536px at 125%), not at 1024px. Re-key any host CSS or tests that assume the old
+    1024px switch to this threshold.
+13. **Verify.** Run `npm run check:design` in the host.
 
 ## Brand and the alias bridge
 
@@ -328,6 +362,11 @@ Contract 3.0.0 follows the Trilemma brand v1.3. Components use the semantic name
     `--tf-border-control` for control boundaries. Header and footer link hover colours are scoped
     so host link rules cannot override them. Retired assets are removed on sync and rejected by
     the checker.
+  - Header desktop row: it shows from 1280px at 100% text and from 1536px at 125% text. Below that
+    the menu button and the mobile panel replace it, and the panel sits outside the bar. Panel CTAs
+    span the panel below 640px and size to their content from 640px. The switch is
+    a container query on the bar, so it moves with text size (above about 131% text the row never
+    shows), and the extras slot follows the row (see Layout and offsets).
 
 - **2.0.6**
   - Scroll lock: closing the menu restores the scroll offset instantly, so a host
