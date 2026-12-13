@@ -143,15 +143,31 @@ describe('checkDesignContract', () => {
   test('ignores imports inside comments and strings in a host stylesheet', () => {
     const root = fixture();
     const file = join(root, hostStyles[0]);
-    const decoy = "/* @import '../design/chrome.css'; */\n.decoy::after { content: \"@import '../design/chrome.css'\"; }\n";
-    writeFileSync(file, decoy + readFileSync(file, 'utf8'));
+    const comment = "/* @import '../design/chrome.css'; */\n";
+    const rule = ".decoy::after { content: \"@import '../design/chrome.css'\"; }\n";
+    writeFileSync(file, comment + readFileSync(file, 'utf8') + rule);
     assert.equal(checkDesignContract(root), manifest.version);
   });
 
-  test('accepts JavaScript imports of the design stylesheets', () => {
+  test('rejects design imports that follow a style rule, which browsers ignore', () => {
+    const root = fixture();
+    const file = join(root, hostStyles[0]);
+    writeFileSync(file, '.early { color: inherit; }\n' + readFileSync(file, 'utf8'));
+    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
+  });
+
+  test('rejects JavaScript import syntax inside a CSS host stylesheet', () => {
     const root = fixture();
     write(root, hostStyles[0], "import '../design/tokens.css';\nimport '../design/chrome.css';\n");
-    assert.equal(checkDesignContract(root), manifest.version);
+    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
+  });
+
+  test('rejects a hostStyles entry that is not a CSS file', () => {
+    const root = fixture();
+    write(root, 'src/theme-entry.ts', "import '../design/tokens.css';\nimport '../design/chrome.css';\n");
+    const config = JSON.parse(readFileSync(join(root, 'design.config.json'), 'utf8'));
+    setConfig(root, { ...config, hostStyles: ['src/theme-entry.ts'] });
+    assert.throws(() => checkDesignContract(root), /hostStyles must list CSS files/);
   });
 
   test('ignores dotfiles such as .DS_Store under src/design', () => {
