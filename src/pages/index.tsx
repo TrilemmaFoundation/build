@@ -12,7 +12,7 @@ export default function Home() {
             description="An open source knowledge hub by Trilemma Foundation for our community of builders"
             variant="hero"
           >
-            <div className="bt-hero-actions" aria-label="Choose your path">
+            <div className="bt-hero-actions" role="group" aria-label="Choose your path">
               <Link
                 className="bt-hero-button bt-hero-button--primary"
                 to="/docs/request-for-microproducts"
