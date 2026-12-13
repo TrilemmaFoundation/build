@@ -594,3 +594,9 @@ test('only local navigation is rendered and offsets track the actual header heig
     }
   }
 });
+
+test('running-text links are underlined and navigation links are not', async ({ page }) => {
+  await page.goto('/docs/request-for-microproducts');
+  await expect(page.locator('.theme-doc-markdown a').first()).toHaveCSS('text-decoration-line', 'underline');
+  await expect(page.locator('.foundation-nav--primary a', { hasText: 'Agents' })).toHaveCSS('text-decoration-line', 'none');
+});

@@ -145,3 +145,28 @@ test('mobile menu opens with a focus trap and Escape returns focus to Open Menu'
   await expect(menuPanel(page)).toHaveAttribute('data-open', 'false');
   await expect(openMenu(page)).toBeFocused();
 });
+
+test('header actions stay on one row and clear the logo at 1024 and 1100, at 100% and 125% root font', async ({ page }) => {
+  await page.goto('/docs/request-for-microproducts');
+  for (const rootFont of ['100%', '125%']) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, rootFont);
+    for (const width of [1024, 1100]) {
+      await page.setViewportSize({ width, height: 844 });
+      const geometry = await page.evaluate(() => {
+        const box = (element: Element) => element.getBoundingClientRect();
+        const actions = document.querySelector('.foundation-nav--actions')!;
+        const input = document.querySelector('.build-search input')!;
+        const logo = box(document.querySelector('.foundation-logo')!);
+        const items = [...actions.querySelectorAll('a'), input].map(box);
+        return {
+          actionsHeight: box(actions).height,
+          inputHeight: box(input).height,
+          leftmost: Math.min(...items.map(item => item.left)),
+          logoRight: logo.right,
+        };
+      });
+      expect(geometry.actionsHeight, `actions on one row at ${width}px, root font ${rootFont}`).toBeLessThanOrEqual(geometry.inputHeight + 8);
+      expect(geometry.leftmost, `actions clear the logo at ${width}px, root font ${rootFont}`).toBeGreaterThanOrEqual(geometry.logoRight);
+    }
+  }
+});
