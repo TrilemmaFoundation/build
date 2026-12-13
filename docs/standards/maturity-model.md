@@ -27,7 +27,7 @@ maturity_label: prototype
 
 **Agent interpretation**: improve usability, backfill sparse docs/tests, articulate the MVP wedge, enumerate missing product risks.
 
-:::tip <span className="foundation-sr-only">Tip:</span> Registry linkage
+:::tip Registry linkage
 
 `/registry.json` entries include both `maturity` (numeric) and optional human-facing `maturity_label` tokens that map to lower-kebab shorthand for automation.
 

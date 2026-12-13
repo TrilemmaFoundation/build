@@ -28,12 +28,11 @@ test('production CSP self-hosts fonts and permits Vercel Analytics', async ({ pa
     await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': csp}});
   });
   await page.goto('/');
-  const loadedFamilies = await page.evaluate(async () => {
+  const robotoLoaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family.toLowerCase());
+    return [...document.fonts].some(font => font.family.toLowerCase().includes('roboto'));
   });
-  expect(loadedFamilies.some(family => family.includes('inter'))).toBe(true);
-  expect(loadedFamilies.some(family => family.includes('poppins'))).toBe(true);
+  expect(robotoLoaded).toBe(true);
   expect(await page.evaluate(() => window.fontPolicyViolations)).toEqual([]);
 });
 
@@ -294,13 +293,13 @@ test('showcase links remain reachable with visible keyboard focus inside the scr
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('primary hero button fills gold on hover and the main routes pass axe', async ({ page }) => {
+test('light surfaces and primary hover remain accessible', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveCount(1);
   const primary = page.locator('.bt-hero-button--primary');
   await primary.hover();
-  await expect(primary).toHaveCSS('color', 'rgb(21, 1, 166)');
-  await expect(primary).toHaveCSS('background-color', 'rgb(212, 166, 69)');
+  await expect(primary).toHaveCSS('color', 'rgb(241, 241, 249)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(88, 88, 200)');
   for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -519,27 +518,22 @@ test('code copy announces success and recovers from denied clipboard access', as
 
 
 test('search selection is readable and every suggestion remains reachable on short screens', async ({ page }, info) => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1024, height: 600 }, { width: 1280, height: 600 }]) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1024, height: 600 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/docs/request-for-microproducts');
-    // The search is in the desktop row only while the row shows (1280px at 100% text); otherwise it is in the menu panel.
-    const header = page.locator('header.foundation-header');
-    await expect(header).toHaveAttribute('data-row', /^(desktop|menu)$/);
-    const inRow = (await header.getAttribute('data-row')) === 'desktop';
-    if (!inRow) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+    if (viewport.width < 1024) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
     const search = page.getByRole('textbox', { name: 'Search', exact: true });
-    await expect(search).toHaveCSS('border-color', 'rgb(87, 96, 117)');
+    await expect(search).toHaveCSS('border-color', 'rgb(88, 88, 200)');
     await search.fill('data');
     const suggestions = page.getByRole('option');
     await expect(suggestions.first()).toBeVisible();
     const selected = page.locator('[class*="suggestion"][class*="cursor"]');
-    await expect(selected).toHaveCSS('color', 'rgb(16, 21, 33)');
-    await expect(selected).toHaveCSS('background-color', 'rgb(246, 245, 240)');
-    await expect(selected).toHaveCSS('text-decoration-line', 'underline');
+    await expect(selected).toHaveCSS('color', 'rgb(241, 241, 249)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(88, 88, 200)');
     const dropdown = page.locator('[class*="dropdownMenu"]');
-    // In the menu panel the results scroll inside the panel, so only their top must be on screen;
+    // Below 1024px the results scroll inside the menu panel, so only their top must be on screen;
     // the keyboard loop below still brings every suggestion into view.
-    if (inRow) await expect(dropdown).toBeInViewport({ ratio: 1 });
+    if (viewport.width >= 1024) await expect(dropdown).toBeInViewport({ ratio: 1 });
     else await expect(dropdown).toBeInViewport();
     const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
     expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
@@ -549,12 +543,12 @@ test('search selection is readable and every suggestion remains reachable on sho
     await page.keyboard.press('Escape');
     await expect(dropdown).toBeHidden();
     // Escape closes the results only: the shared menu stays open and the input keeps focus.
-    if (!inRow) await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'true');
+    if (viewport.width < 1024) await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'true');
     await expect(page.locator('.build-search input')).toBeFocused();
     await page.keyboard.type(' licensing');
     await expect(dropdown).toBeVisible();
     await expect(page.getByRole('option').first()).toBeVisible();
-    if (!inRow) {
+    if (viewport.width < 1024) {
       // The results are open again: the first Escape closes them and the menu stays open.
       await page.keyboard.press('Escape');
       await expect(dropdown).toBeHidden();
@@ -573,21 +567,19 @@ test('search selection is readable and every suggestion remains reachable on sho
 test('only local navigation is rendered and offsets track the actual header height', async ({ page }) => {
   const labels = (selector: string) => page.locator(selector).evaluateAll(nodes => nodes.map(node => node.textContent?.trim()));
   for (const path of ['/', '/docs/request-for-microproducts']) {
-    for (const width of [320, 390, 768, 996, 997, 1023, 1024, 1279, 1280, 1536]) {
+    for (const width of [320, 390, 768, 996, 997, 1023, 1024, 1280, 1536]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(path);
       const header = page.locator('header.foundation-header');
       await expect(header).toBeVisible();
-      await expect(header).toHaveAttribute('data-row', /^(desktop|menu)$/);
       await expect(page.locator('.foundation-header-bar')).toHaveCount(1);
       await expect(header).not.toContainText(/Mentorship|Manifesto|Projects|Tournaments|Catalog|Playbook/);
       expect(await labels('.foundation-header .foundation-nav--primary a')).toEqual(['Humans', 'Agents']);
       expect(await labels('.foundation-header .foundation-nav--actions > a')).toEqual(['Templates', 'Showcase']);
-      // Direct children only: the docs Pages list (local navigation) sits in the panel below 997px too.
-      expect(await labels('#mobile-navigation .foundation-mobile-list > a')).toEqual(['Humans', 'Agents', 'Templates', 'Showcase']);
+      expect(await labels('#mobile-navigation .foundation-mobile-list a')).toEqual(['Humans', 'Agents', 'Templates', 'Showcase']);
       const box = await header.boundingBox();
       expect(box!.y).toBe(0);
-      if (await header.getAttribute('data-row') === 'desktop') {
+      if (width >= 1024) {
         await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeHidden();
       } else {
         await expect(page.getByRole('button', { name: 'Open Menu', exact: true })).toBeVisible();
@@ -599,71 +591,5 @@ test('only local navigation is rendered and offsets track the actual header heig
         await expect(link).toBeInViewport({ ratio: 1 });
       }
     }
-  }
-});
-
-test('running-text links are underlined and navigation links are not', async ({ page }) => {
-  await page.goto('/docs/request-for-microproducts');
-  await expect(page.locator('.theme-doc-markdown a').first()).toHaveCSS('text-decoration-line', 'underline');
-  await expect(page.locator('.foundation-nav--primary a', { hasText: 'Agents' })).toHaveCSS('text-decoration-line', 'none');
-});
-
-test('one gold fill per view: the home primary action only', async ({ page }) => {
-  const goldFills = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('body *')]
-    .filter((el) => getComputedStyle(el).backgroundColor === 'rgb(227, 182, 86)')
-    .map((el) => el.textContent?.trim()));
-  await page.goto('/');
-  expect(await goldFills()).toEqual(['Humans']);
-  await page.goto('/docs/request-for-microproducts');
-  expect(await goldFills()).toEqual([]);
-});
-
-test('focus rings are a 2px outline in the focus colour, gold on the dark hero', async ({ page }) => {
-  await page.goto('/');
-  const agents = page.locator('.bt-hero-button--agents');
-  await page.keyboard.press('Tab');
-  await page.locator('.bt-hero-button--primary').focus();
-  await page.keyboard.press('Tab');
-  await expect(agents).toBeFocused();
-  await expect(agents).toHaveCSS('outline-width', '2px');
-  await expect(agents).toHaveCSS('outline-color', 'rgb(227, 182, 86)');
-});
-
-test('code copy button is visible at rest', async ({ page }) => {
-  await page.goto('/docs/playbook/frame/modern-data-stack');
-  const copy = page.locator('.theme-code-block .code-copy-button').first();
-  await copy.scrollIntoViewIfNeeded();
-  await expect(copy).toHaveCSS('opacity', '1');
-});
-
-test('tables use hairline row rules with no vertical lines or cell grid', async ({ page }) => {
-  await page.goto('/templates');
-  const cell = page.locator('.theme-doc-markdown table tbody td').first();
-  await expect(cell).toHaveCSS('border-left-width', '0px');
-  await expect(cell).toHaveCSS('border-right-width', '0px');
-  await expect(cell).toHaveCSS('border-bottom-width', '1px');
-  await expect(page.locator('.theme-doc-markdown table thead tr')).toHaveCSS('border-bottom-width', '1px');
-});
-
-test('the current table of contents entry is ink with a 2px underline', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/docs/request-for-microproducts');
-  const active = page.locator('.table-of-contents__link--active').first();
-  await expect(active).toBeVisible();
-  await expect(active).toHaveCSS('color', 'rgb(16, 21, 33)');
-  await expect(active).toHaveCSS('text-decoration-line', 'underline');
-  await expect(active).toHaveCSS('text-decoration-thickness', '2px');
-});
-
-test('phone navigation targets are at least 44px tall', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/docs/request-for-microproducts');
-  await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Pages', exact: true }).click();
-  const links = page.locator('.build-pages .menu__link');
-  expect(await links.count()).toBeGreaterThan(0);
-  for (const link of await links.all()) {
-    const box = await link.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
   }
 });

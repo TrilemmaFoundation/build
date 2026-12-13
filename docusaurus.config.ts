@@ -8,11 +8,11 @@ import docReadTimesPlugin from './src/plugins/docReadTimes';
 import {searchIgnoreFiles} from './src/utils/agentMirrorSearchIgnore';
 
 const codeTheme = {
-  plain: { color: 'var(--tf-text)', backgroundColor: 'var(--tf-surface)' },
+  plain: { color: 'var(--tf-ink-black)', backgroundColor: 'var(--tf-ghost-white)' },
   styles: [
-    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: 'var(--tf-text-muted)' } },
-    { types: ['keyword', 'boolean', 'number', 'property', 'tag'], style: { color: 'var(--tf-indigo)' } },
-    { types: ['string', 'function', 'class-name', 'builtin'], style: { color: 'var(--tf-text)' } },
+    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: 'var(--tf-primary-navy)' } },
+    { types: ['keyword', 'boolean', 'number', 'property', 'tag'], style: { color: 'var(--tf-azure-bold)' } },
+    { types: ['string', 'function', 'class-name', 'builtin'], style: { color: 'var(--tf-primary-navy)' } },
   ],
 };
 
@@ -118,29 +118,6 @@ const config: Config = {
       attributes: {
         rel: 'manifest',
         href: '/site.webmanifest',
-      },
-    },
-    // The theme-colour meta carries the paper literal by design (brand v1.3 paper).
-    { tagName: 'meta', attributes: { name: 'theme-color', content: '#F6F5F0' } },
-    // Headings use Poppins 700 and body text Inter 400 on every route; preloading avoids a late swap.
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'preload',
-        as: 'font',
-        type: 'font/woff2',
-        href: '/foundation/fonts/poppins-latin-700-normal.woff2',
-        crossOrigin: 'anonymous',
-      },
-    },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'preload',
-        as: 'font',
-        type: 'font/woff2',
-        href: '/foundation/fonts/inter-latin-400-normal.woff2',
-        crossOrigin: 'anonymous',
       },
     },
   ],

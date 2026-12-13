@@ -1,5 +1,4 @@
 {
   "canonical": false,
-  "hostStyles": ["src/css/custom.css"],
-  "brandAllow": ["docusaurus.config.ts"]
+  "hostStyles": ["src/css/custom.css"]
 }
