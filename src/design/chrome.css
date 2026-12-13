@@ -262,8 +262,10 @@
 .foundation-site-name,
 .foundation-site-name:visited {
   flex: 0 1 auto;
-  min-width: 2.75rem;
-  /* Keeps a 0.75rem gap before the centred logo when the name is long. */
+  /* Both limits keep a 0.75rem gap before the centred logo. The 44px target is a pixel size, so
+   * it stays 44px at 200% text; the min-width is still capped by the gap, so it cannot push the
+   * name into the logo. */
+  min-width: min(44px, calc(100% - 0.75rem));
   max-width: calc(100% - 0.75rem);
   margin-right: auto;
   display: inline-flex;
@@ -277,11 +279,20 @@
   color: var(--tf-text);
 }
 
+/* The name wraps by whole word and never breaks inside a word. It is clamped to three lines,
+ * which fit the bar at every text size (3 x 1.2em is under 3.5rem and 4rem). A word wider than
+ * the box, and any text past the third line, end in an ellipsis. The full name stays in the DOM. */
 .foundation-site-name-text {
   min-width: 0;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .foundation-site-name:hover {
@@ -368,20 +379,26 @@
 }
 
 /* Phones: the wordmark keeps a fixed height, so text size does not widen it into the site name.
- * The name is 14px and wraps by word in the start column instead of truncating. */
+ * 25px is about 124px wide, above the brand's 120px minimum for the full logo. The name is 14px.
+ * Its text wraps onto more lines and breaks inside a word only as a last resort. */
 @media (max-width: 639.98px) {
   .foundation-logo-mark {
-    height: 24px;
+    height: 25px;
+  }
+
+  /* The bar and gap are fixed in pixels, so 200% text widens the name, not the gap around it. */
+  .foundation-header-bar {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .foundation-site-name,
   .foundation-site-name:visited {
     font-size: 0.875rem;
+    min-width: min(44px, calc(100% - 12px));
+    max-width: calc(100% - 12px);
   }
 
-  .foundation-site-name-text {
-    text-align: right;
-  }
 }
 
 .foundation-menu-button {
@@ -411,19 +428,14 @@
   line-height: 1.75rem;
 }
 
-/* Targets are 40px, and 44px on touch screens. */
+/* Nav links and CTAs are 40px, and 44px on touch screens. The menu button is 44px on every
+ * pointer, so it does not grow with text size and cannot overlap the wordmark. */
 @media (pointer: coarse) {
   .foundation-nav-link,
   .foundation-nav-link:visited,
   .foundation-cta,
-  .foundation-cta:visited,
-  .foundation-menu-button {
+  .foundation-cta:visited {
     min-height: 2.75rem;
-  }
-
-  .foundation-menu-button {
-    width: 2.75rem;
-    height: 2.75rem;
   }
 }
 

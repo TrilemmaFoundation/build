@@ -103,14 +103,31 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
   labels wrap within that cell, so they cannot overlap each other or the site name, but a second
   row can extend below the 3.5rem/4rem bar. Keep subdomain link labels short. At 1024px, four
   long labels wrap (`scripts/check-header-overlap.mjs` checks the layout at 1024 and 1280).
-  The site name is at least 2.75rem (44px) high and wide. A long name wraps onto more lines
-  rather than truncating, keeps a 0.75rem gap before the logo, and stays the link's full
-  accessible name. On phones the wordmark is a fixed 24px high and the name is 0.875rem, so
-  names of one or two words read in full at 320px to 390px, including at 200% text. The menu
-  button is a fixed 44px, so it does not widen with text size and never overlaps the logo.
-  Known limits: at 200% text a three-line name (for example "Talent Trilemma" at 320px) extends
-  below the bar; and at 1024px, beside a site name, the desktop primary links wrap out of the
-  bar. Hosts with long names should check these widths.
+  The site name is at least 2.75rem (44px) high and wide. It wraps by whole word and never breaks
+  inside a word. It is clamped to three lines, which fit the bar at every text size. A word wider
+  than the box, and any text past the third line, end in an ellipsis. The name never extends
+  outside the bar, keeps a gap before the logo (0.75rem on wider screens, 12px on phones), and is
+  the link's text, so screen readers get the full name. The menu button is a fixed 44px on every
+  pointer, so it does not grow with text size.
+
+  Phones (320, 360 and 390px). The bar padding is 16px and the gap is 12px, both fixed in pixels,
+  so 200% text widens the name, not the space around it. The wordmark is 25px high, about 124px
+  wide, above the brand's 120px minimum. Measured in headless Chromium on fine and coarse
+  pointers, with identical results:
+  - At 100% text, "Talent Trilemma", "Build Trilemma", "Data", "Jobs" and "2026" read in full. The
+    two-word names wrap to two lines. The bar is 56px high and the menu is 44px and clear of the
+    logo. "Trilemma Breakthrough" wraps by word; at 320px and 360px its word "Breakthrough" is wider
+    than the box and ends in an ellipsis.
+  - At 200% text the bar is 112px high, the gap is 12px and the menu is 44px. "2026" reads in full
+    at 320px (name box 68px, gap 14px), 360px and 390px. "Talent Trilemma", "Build Trilemma" and
+    "Trilemma Breakthrough" stay inside the bar. At 320px the name box is 70px wide, and "Talent
+    Trilemma" shows as "Tal…" and "Tril…". The name box is 90px wide at 360px and 98px at 390px.
+  - Known limit: at 200% text on narrow phones, long names are clamped with an ellipsis rather than
+    shown in full. Use a short site name, or leave it off at large text sizes, if it must read in
+    full.
+
+  At 1024px, beside a site name, the desktop primary links wrap out of the bar. Hosts with long
+  names should check that width too.
 
 ## Footer
 
@@ -300,6 +317,10 @@ Contract 3.0.0 follows the Trilemma brand v1.3. Components use the semantic name
     white logo, line-dark hairlines, gold focus).
   - No shadows: `--foundation-shadow` and the box-shadow focus rings are removed. Focus is an
     outline.
+  - Header site name and phones: a long site name wraps by whole word and is clamped to three
+    lines with an ellipsis, so it never extends outside the bar. On phones the wordmark is 25px high
+    (about 124px wide), the gap before the logo is a fixed 12px, and the menu button is a fixed 44px
+    on every pointer. Header height is unchanged. Layout and offsets lists the measured limits.
   - `scripts/check-brand.mjs`: the brand linter (warn by default, `--strict` to fail). Synced
     with the design checker, and `npm run check:brand` is added to the host.
   - Secondary buttons are surface-agnostic (`currentColor` text and border). New
