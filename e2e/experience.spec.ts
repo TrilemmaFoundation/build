@@ -294,13 +294,13 @@ test('showcase links remain reachable with visible keyboard focus inside the scr
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('light surfaces and primary hover remain accessible', async ({ page }) => {
+test('primary hero button fills gold on hover and the main routes pass axe', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveCount(1);
   const primary = page.locator('.bt-hero-button--primary');
   await primary.hover();
-  await expect(primary).toHaveCSS('color', 'rgb(246, 245, 240)');
-  await expect(primary).toHaveCSS('background-color', 'rgb(60, 87, 246)');
+  await expect(primary).toHaveCSS('color', 'rgb(21, 1, 166)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(212, 166, 69)');
   for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -528,13 +528,14 @@ test('search selection is readable and every suggestion remains reachable on sho
     const inRow = (await header.getAttribute('data-row')) === 'desktop';
     if (!inRow) await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
     const search = page.getByRole('textbox', { name: 'Search', exact: true });
-    await expect(search).toHaveCSS('border-color', 'rgb(60, 87, 246)');
+    await expect(search).toHaveCSS('border-color', 'rgb(87, 96, 117)');
     await search.fill('data');
     const suggestions = page.getByRole('option');
     await expect(suggestions.first()).toBeVisible();
     const selected = page.locator('[class*="suggestion"][class*="cursor"]');
-    await expect(selected).toHaveCSS('color', 'rgb(246, 245, 240)');
-    await expect(selected).toHaveCSS('background-color', 'rgb(60, 87, 246)');
+    await expect(selected).toHaveCSS('color', 'rgb(16, 21, 33)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(246, 245, 240)');
+    await expect(selected).toHaveCSS('text-decoration-line', 'underline');
     const dropdown = page.locator('[class*="dropdownMenu"]');
     // In the menu panel the results scroll inside the panel, so only their top must be on screen;
     // the keyboard loop below still brings every suggestion into view.
@@ -605,4 +606,64 @@ test('running-text links are underlined and navigation links are not', async ({ 
   await page.goto('/docs/request-for-microproducts');
   await expect(page.locator('.theme-doc-markdown a').first()).toHaveCSS('text-decoration-line', 'underline');
   await expect(page.locator('.foundation-nav--primary a', { hasText: 'Agents' })).toHaveCSS('text-decoration-line', 'none');
+});
+
+test('one gold fill per view: the home primary action only', async ({ page }) => {
+  const goldFills = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('body *')]
+    .filter((el) => getComputedStyle(el).backgroundColor === 'rgb(227, 182, 86)')
+    .map((el) => el.textContent?.trim()));
+  await page.goto('/');
+  expect(await goldFills()).toEqual(['Humans']);
+  await page.goto('/docs/request-for-microproducts');
+  expect(await goldFills()).toEqual([]);
+});
+
+test('focus rings are a 2px outline in the focus colour, gold on the dark hero', async ({ page }) => {
+  await page.goto('/');
+  const agents = page.locator('.bt-hero-button--agents');
+  await page.keyboard.press('Tab');
+  await page.locator('.bt-hero-button--primary').focus();
+  await page.keyboard.press('Tab');
+  await expect(agents).toBeFocused();
+  await expect(agents).toHaveCSS('outline-width', '2px');
+  await expect(agents).toHaveCSS('outline-color', 'rgb(227, 182, 86)');
+});
+
+test('code copy button is visible at rest', async ({ page }) => {
+  await page.goto('/docs/playbook/frame/modern-data-stack');
+  const copy = page.locator('.theme-code-block .code-copy-button').first();
+  await copy.scrollIntoViewIfNeeded();
+  await expect(copy).toHaveCSS('opacity', '1');
+});
+
+test('tables use hairline row rules with no vertical lines or cell grid', async ({ page }) => {
+  await page.goto('/templates');
+  const cell = page.locator('.theme-doc-markdown table tbody td').first();
+  await expect(cell).toHaveCSS('border-left-width', '0px');
+  await expect(cell).toHaveCSS('border-right-width', '0px');
+  await expect(cell).toHaveCSS('border-bottom-width', '1px');
+  await expect(page.locator('.theme-doc-markdown table thead tr')).toHaveCSS('border-bottom-width', '1px');
+});
+
+test('the current table of contents entry is ink with a 2px underline', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/docs/request-for-microproducts');
+  const active = page.locator('.table-of-contents__link--active').first();
+  await expect(active).toBeVisible();
+  await expect(active).toHaveCSS('color', 'rgb(16, 21, 33)');
+  await expect(active).toHaveCSS('text-decoration-line', 'underline');
+  await expect(active).toHaveCSS('text-decoration-thickness', '2px');
+});
+
+test('phone navigation targets are at least 44px tall', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/request-for-microproducts');
+  await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  const links = page.locator('.build-pages .menu__link');
+  expect(await links.count()).toBeGreaterThan(0);
+  for (const link of await links.all()) {
+    const box = await link.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
 });

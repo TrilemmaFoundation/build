@@ -8,10 +8,10 @@ import docReadTimesPlugin from './src/plugins/docReadTimes';
 import {searchIgnoreFiles} from './src/utils/agentMirrorSearchIgnore';
 
 const codeTheme = {
-  plain: { color: 'var(--tf-text)', backgroundColor: 'var(--tf-bg)' },
+  plain: { color: 'var(--tf-text)', backgroundColor: 'var(--tf-surface)' },
   styles: [
     { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: 'var(--tf-text-muted)' } },
-    { types: ['keyword', 'boolean', 'number', 'property', 'tag'], style: { color: 'var(--tf-link)' } },
+    { types: ['keyword', 'boolean', 'number', 'property', 'tag'], style: { color: 'var(--tf-indigo)' } },
     { types: ['string', 'function', 'class-name', 'builtin'], style: { color: 'var(--tf-text)' } },
   ],
 };
@@ -120,13 +120,8 @@ const config: Config = {
         href: '/site.webmanifest',
       },
     },
-    {
-      tagName: 'meta',
-      attributes: {
-        name: 'theme-color',
-        content: '#F6F5F0',
-      },
-    },
+    // The theme-colour meta carries the paper literal by design (brand v1.3 paper).
+    { tagName: 'meta', attributes: { name: 'theme-color', content: '#F6F5F0' } },
     // Headings use Poppins 700 and body text Inter 400 on every route; preloading avoids a late swap.
     {
       tagName: 'link',

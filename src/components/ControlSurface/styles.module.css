@@ -3,53 +3,63 @@
   gap: 1.5rem;
 }
 
+/* Hero: Title at 40px on phones and 64px from 768px, Body in the muted colour, left aligned. */
 .sectionHero {
-  gap: 2.4rem;
-  justify-items: center;
-  text-align: center;
+  gap: 2.5rem;
+  justify-items: start;
+  text-align: left;
 }
 
 .sectionHero .sectionHeader {
   width: 100%;
-  max-width: 64rem;
-  margin-inline: auto;
+  max-width: 1120px;
 }
 
 .sectionHero .sectionTitle {
   margin-bottom: 1rem;
+  font-size: var(--tf-text-title);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 
 .sectionHero .sectionDescription {
-  margin-inline: auto;
-  max-width: 48rem;
-  font-size: clamp(1.2rem, 1.45vw, 1.55rem);
-  line-height: 1.55;
+  max-width: 680px;
 }
 
+@media (min-width: 768px) {
+  .sectionHero .sectionTitle {
+    font-size: var(--tf-text-hero);
+  }
+}
 
 .sectionHeader {
-  max-width: 54rem;
+  max-width: 1120px;
 }
 
+/* A Label above the title: blue on light, gold on dark. */
 .eyebrow {
   margin: 0 0 0.75rem;
-  color: var(--tf-primary-navy);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  color: var(--tf-label);
+  font-family: var(--tf-font-display);
+  font-size: var(--tf-text-label);
+  font-weight: 600;
+  letter-spacing: var(--tf-tracking-label);
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
+/* Figure: section titles that are not the page title. */
 .sectionTitle {
   margin-bottom: 0.75rem;
-  font-size: clamp(2rem, 3vw, 3rem);
-  line-height: 1.04;
+  font-size: var(--tf-text-figure);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .sectionDescription {
   margin: 0;
-  max-width: 44rem;
-  color: var(--tf-primary-navy);
-  font-size: 1.05rem;
-  line-height: 1.65;
+  max-width: 680px;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-body);
+  line-height: 1.55;
 }

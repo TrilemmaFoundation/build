@@ -1,11 +1,11 @@
 .authorPage {
   margin: 0 auto;
-  max-width: 76ch;
+  max-width: 680px;
   padding: 3rem 1.5rem 5rem;
 }
 
 .header {
-  border-bottom: 1px solid var(--ifm-toc-border-color);
+  border-bottom: 1px solid var(--tf-border);
   margin-bottom: 2.5rem;
   padding-bottom: 2rem;
 }
@@ -15,14 +15,15 @@
 }
 
 .bio {
-  color: var(--ifm-color-content-secondary);
-  font-size: 1.125rem;
-  line-height: 1.6;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-body);
+  line-height: 1.55;
   margin-bottom: 1rem;
 }
 
 .website {
-  font-weight: 600;
+  color: var(--tf-link);
+  text-decoration: underline;
 }
 
 .articleList {
@@ -32,7 +33,7 @@
 }
 
 .articleList li {
-  border-bottom: 1px solid var(--ifm-toc-border-color);
+  border-bottom: 1px solid var(--tf-border);
   padding: 1.5rem 0;
 }
 
@@ -45,6 +46,5 @@
 }
 
 .reviewedDate {
-  color: var(--ifm-color-content-secondary);
-  font-size: 0.875rem;
+  color: var(--tf-text-muted);
 }

@@ -1,9 +1,9 @@
 .docSubtitle {
-  max-width: 52rem;
+  max-width: 680px;
   margin-top: -0.5rem;
   margin-bottom: 1.5rem;
-  color: var(--ifm-color-content-secondary);
-  font-size: 1.125rem;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-body);
   line-height: 1.55;
 }
 
@@ -14,9 +14,9 @@
   align-items: center;
   margin-top: -0.75rem;
   margin-bottom: 1.75rem;
-  color: var(--ifm-color-content-secondary);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-body);
+  line-height: 1.55;
 }
 
 .docByline a {
@@ -26,9 +26,9 @@
 }
 
 .docByline a:hover {
-  color: var(--ifm-link-hover-color);
+  color: var(--tf-link-hover);
 }
 
 .separator {
-  opacity: 0.7;
+  color: var(--tf-text-muted);
 }
