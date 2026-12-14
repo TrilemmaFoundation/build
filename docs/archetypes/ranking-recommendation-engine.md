@@ -47,10 +47,6 @@ Follow the [folder contract](/standards/folder-contract):
 - Fairness slices when regulated
 - Stability when features refresh
 
-## Reference products
-
-- OddsFox-style ranking surfaces (see showcase)
-
 ## Common mistakes
 
 - Black-box scores without counterfactuals

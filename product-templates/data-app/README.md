@@ -15,6 +15,10 @@ Starter for teams turning governed spreadsheets into auditable operational decis
 - Document decision SLAs, overrides, and ownership.
 - Wire evaluation hooks before widening feature scope.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Fill `product.yaml` once the wedge is articulated.
