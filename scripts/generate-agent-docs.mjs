@@ -29,7 +29,7 @@ export function generateAgentDocs({root = path.resolve(import.meta.dirname, '..'
   fs.rmSync(agentMirrorRoot, {recursive: true, force: true});
   fs.mkdirSync(agentMirrorRoot, {recursive: true});
 
-  const overviewPath = path.join(agentMirrorRoot, 'index.md');
+  const overviewPath = path.resolve(agentMirrorRoot, 'index.md');
   const written = [];
   const excludedDocIds = new Set();
   const documentTitles = new Map();
