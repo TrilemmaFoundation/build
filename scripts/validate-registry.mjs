@@ -25,7 +25,7 @@ function validateSameOriginStaticPath(root, value, label, field, errors) {
   // Caller already ran validatePublicHttpsUrl, so URL parsing succeeds.
   const url = new URL(value);
 
-  const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '');
   if (hostname !== SITE_HOST) {
     return;
   }

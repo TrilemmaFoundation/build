@@ -143,6 +143,15 @@ describe('registry and starter validation', () => {
         error.includes('does not exist under static/ (does-not-exist.md)'),
       ),
     );
+    writeFile(root, 'static/registry.json', JSON.stringify(registry([{
+      ...product('known-archetype'),
+      agent_entrypoint: 'https://build.trilemma.foundation../does-not-exist.md',
+    }])));
+    assert.ok(
+      collectRegistryErrors(root).some((error) =>
+        error.includes('does not exist under static/ (does-not-exist.md)'),
+      ),
+    );
   });
 
   it('rejects same-origin URLs whose decoded path escapes static/', () => {
