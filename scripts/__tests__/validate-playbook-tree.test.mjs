@@ -98,6 +98,94 @@ describe('playbook tree validation', () => {
     );
   });
 
+  it('reports malformed nodes without throwing', () => {
+    const writeTree = (tree) =>
+      writeFile(root, 'src/data/humanPlaybook.data.json', JSON.stringify(tree));
+
+    writeTree([null]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook tree node must be an object'),
+      ),
+    );
+
+    writeTree(['not-a-node']);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook tree node must be an object'),
+      ),
+    );
+
+    writeTree([['array-node']]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook tree node must be an object'),
+      ),
+    );
+
+    writeTree([{description: 'Missing id', docId: 'playbook/frame/frame'}]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook node id must be a string'),
+      ),
+    );
+
+    writeTree([{id: 'frame', docId: 'playbook/frame/frame'}]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook node description must be a string'),
+      ),
+    );
+
+    writeTree([{id: 'frame', description: 'Desc', docId: 123}]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook node docId must be a string'),
+      ),
+    );
+
+    writeTree([{id: 'frame', description: 'Desc', children: 'x'}]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook node children must be an array'),
+      ),
+    );
+
+    writeTree([
+      {
+        id: 'frame',
+        description: 'Desc',
+        children: [{id: 'child', description: 'Child', docId: 42}],
+      },
+    ]);
+    assert.ok(
+      collectPlaybookTreeErrors(root).some((error) =>
+        error.includes('playbook node docId must be a string'),
+      ),
+    );
+  });
+
+  it('accepts valid nested nodes with a category lacking docId', () => {
+    writeFile(
+      root,
+      'src/data/humanPlaybook.data.json',
+      JSON.stringify([
+        {
+          id: 'root',
+          description: 'Root',
+          children: [
+            {
+              id: 'frame',
+              description: 'Frame description',
+              docId: 'playbook/frame/frame',
+            },
+          ],
+        },
+      ]),
+    );
+    assert.deepEqual(collectPlaybookTreeErrors(root), []);
+  });
+
   it('reports a non-array playbook tree without throwing', () => {
     writeFile(root, 'src/data/humanPlaybook.data.json', '{}');
     const errors = collectPlaybookTreeErrors(root);

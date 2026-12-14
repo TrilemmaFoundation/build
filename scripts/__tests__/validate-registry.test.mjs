@@ -312,6 +312,28 @@ describe('registry and starter validation', () => {
     );
   });
 
+  it('accepts archetype pages written as .mdx and ignores other files', () => {
+    fs.rmSync(path.join(root, 'docs/archetypes/known-archetype.md'));
+    writeFile(root, 'docs/archetypes/known-archetype.mdx', '# Known\n');
+    writeFile(root, 'docs/archetypes/notes.txt', 'not a page\n');
+    assert.deepEqual(collectRegistryErrors(root), []);
+  });
+
+  it('does not treat an index.mdx page as a documented archetype', () => {
+    fs.rmSync(path.join(root, 'docs/archetypes/index.md'));
+    writeFile(root, 'docs/archetypes/index.mdx', '# Index\n');
+    writeFile(
+      root,
+      'static/registry.json',
+      JSON.stringify(registry([product('index')])),
+    );
+    assert.ok(
+      collectRegistryErrors(root).some((error) =>
+        error.includes("products[0].archetype 'index' is not a documented archetype"),
+      ),
+    );
+  });
+
   it('reports undocumented archetypes in registry products', () => {
     writeFile(
       root,
