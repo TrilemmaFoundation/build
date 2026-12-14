@@ -23,6 +23,17 @@ test('stripMdxBoilerplate removes import and export lines', () => {
   assert.equal(stripMdxBoilerplate(content).trim(), 'Readable words remain.');
 });
 
+test('stripMdxBoilerplate removes multiline imports and exports', () => {
+  const prose = Array.from({length: 220}, () => 'word').join(' ');
+  const withImport = `${prose}\nimport {\n  alpha,\n  bravo,\n  charlie,\n} from 'x';\n`;
+  assert.equal(countReadableWords(withImport), 220);
+  assert.equal(calculateReadMinutes(withImport), 1);
+  const withExport = `${prose}\nexport const meta = {\n  alpha: 1,\n  bravo: 2,\n};\n`;
+  assert.equal(countReadableWords(withExport), 220);
+  assert.equal(calculateReadMinutes(withExport), 1);
+  assert.equal(countReadableWords('export the results carefully now'), 5);
+});
+
 test('calculateReadMinutes returns a minimum of one minute', () => {
   assert.equal(calculateReadMinutes('short'), 1);
 });
