@@ -38,11 +38,11 @@ function stripJsxFromProse(text, inlineRanges, offset) {
   }
   let out = text
     // Whole-line MDX imports only (do not eat instructional prose after the specifier).
-    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*$/gm, '')
-    .replace(/^import\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*)?$/gm, '')
+    .replace(/^import\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*)?$/gm, '')
     // Whole-statement MDX exports only (keyword-led, so prose starting "export " survives).
-    .replace(/^export\s*\{[^}]*\};?\s*$/gm, '')
-    .replace(/^export[^\n]*\{\s*\n[\s\S]*?^}\s*;?\s*$/gm, '')
+    .replace(/^export\s*\{[^}]*\};?\s*(?:\/\/[^\n]*)?$/gm, '')
+    .replace(/^export[^\n]*\{\s*\n[\s\S]*?^}\s*;?\s*(?:\/\/[^\n]*)?$/gm, '')
     .replace(/^export\s+(?:const|let|var|function|class|default|async\s+function)[^\n]*$/gm, '')
     // Self-closing components; quote/brace-aware so ">" inside props does not end the tag.
     .replace(
@@ -81,8 +81,9 @@ function stripJsxFromProse(text, inlineRanges, offset) {
   }
 
   // Remove standalone block-level MDX expressions (their own paragraph/line).
+  // String-aware brace tokens keep "}" inside quotes from ending the match.
   out = out.replace(
-    /(^|\n\n)[ \t]*\{(?:[^{}]|\{[^{}]*\})*\}[ \t]*(?=\n\n|$)/gm,
+    /(^|\n\n)[ \t]*\{(?:[^{}"'`]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\{(?:[^{}"'`]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)*\})*\}[ \t]*(?=\n\n|$)/gm,
     '$1',
   );
   return out.replace(new RegExp(`${marker}(\\d+)${marker}`, 'g'), (_, index) => literals[Number(index)]);

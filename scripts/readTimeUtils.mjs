@@ -11,8 +11,8 @@ export function stripMdxBoilerplate(content) {
     content = `${content.slice(0, start)}\n${content.slice(end)}`;
   }
   return content
-    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*$/gm, '')
-    .replace(/^import\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*)?$/gm, '')
+    .replace(/^import\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*)?$/gm, '')
     .replace(/^import\s+[^\n]*$/gm, '')
     .replace(/^export\s*\{[^}]*\};?\s*$/gm, '')
     .replace(/^export[^\n]*\{\s*\n[\s\S]*?^}\s*;?\s*$/gm, '')

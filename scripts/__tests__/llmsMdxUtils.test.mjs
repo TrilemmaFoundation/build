@@ -234,6 +234,14 @@ Body <Foo /> tail.
     );
     assert.equal(stripMdxForPlainText('export {a, b};\n\nBody'), 'Body');
     assert.equal(
+      stripMdxForPlainText("import Foo from 'x'; // note\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText("import './x.css'; // note\n\nBody"),
+      'Body',
+    );
+    assert.equal(
       stripMdxForPlainText('export the results carefully\nKeep'),
       'export the results carefully\nKeep',
     );
@@ -281,6 +289,10 @@ Body <Foo /> tail.
     );
     assert.equal(
       stripMdxForPlainText('Before\n\n{\n  items.map((a) => a.name)\n}\n\nAfter'),
+      'Before\n\nAfter',
+    );
+    assert.equal(
+      stripMdxForPlainText('Before\n\n{fn({a: "}"})}\n\nAfter'),
       'Before\n\nAfter',
     );
     assert.equal(stripMdxForPlainText('Use {name} here.'), 'Use {name} here.');
