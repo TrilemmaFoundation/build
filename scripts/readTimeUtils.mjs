@@ -11,11 +11,11 @@ export function stripMdxBoilerplate(content) {
     content = `${content.slice(0, start)}\n${content.slice(end)}`;
   }
   return content
-    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*)?$/gm, '')
-    .replace(/^import\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*)?$/gm, '')
+    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
+    .replace(/^import\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
     .replace(/^import\s+[^\n]*$/gm, '')
-    .replace(/^export\s*\{[^}]*\};?\s*$/gm, '')
-    .replace(/^export[^\n]*\{\s*\n[\s\S]*?^}\s*;?\s*$/gm, '')
+    .replace(/^export\s*\{[^}]*\};?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
+    .replace(/^export[^\n]*\{\s*\n[\s\S]*?^[ \t]*}\s*;?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
     .replace(/^export\s+(?:const|let|var|function|class|default|async\s+function)[^\n]*$/gm, '')
     .replace(/<[^>\n]+>/g, ' ')
     .replace(/`([^`]+)`/g, '$1')

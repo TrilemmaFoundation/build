@@ -31,6 +31,9 @@ test('stripMdxBoilerplate removes multiline imports and exports', () => {
   const withExport = `${prose}\nexport const meta = {\n  alpha: 1,\n  bravo: 2,\n};\n`;
   assert.equal(countReadableWords(withExport), 220);
   assert.equal(calculateReadMinutes(withExport), 1);
+  const withIndentedExport = `${prose}\nexport const meta = {\n  alpha: 1,\n  bravo: 2,\n  };\n`;
+  assert.equal(countReadableWords(withIndentedExport), 220);
+  assert.equal(calculateReadMinutes(withIndentedExport), 1);
   assert.equal(countReadableWords('export the results carefully now'), 5);
 });
 

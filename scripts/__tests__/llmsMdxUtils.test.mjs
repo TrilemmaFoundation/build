@@ -242,6 +242,14 @@ Body <Foo /> tail.
       'Body',
     );
     assert.equal(
+      stripMdxForPlainText("import Foo from 'x'; /* note */\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText("export const meta = {\n  title: 'x',\n  };\n\nBody"),
+      'Body',
+    );
+    assert.equal(
       stripMdxForPlainText('export the results carefully\nKeep'),
       'export the results carefully\nKeep',
     );
