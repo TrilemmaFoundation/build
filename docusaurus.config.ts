@@ -206,15 +206,6 @@ const config: Config = {
       // Do not set og:url here — Docusaurus emits the per-page canonical URL.
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
-    navbar: {
-      logo: {
-        alt: 'Trilemma Foundation',
-        src: 'img/foundation_white.webp',
-        srcDark: 'img/foundation_white.webp',
-        href: '/',
-        height: 32,
-      },
-    },
   } satisfies Preset.ThemeConfig,
 };
 

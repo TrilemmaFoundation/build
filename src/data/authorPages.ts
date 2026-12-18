@@ -21,18 +21,30 @@ function isLoadedContent(value: unknown): value is LoadedContent {
   );
 }
 
+function isRealDateString(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function normalizedLastReviewed(value: unknown): string | undefined {
+  if (typeof value === 'string') {
+    return isRealDateString(value) ? value : undefined;
+  }
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? undefined : value.toISOString().slice(0, 10);
+  }
+  return undefined;
+}
+
 function authoredArticle(
   doc: DocMetadata,
   authorId: string,
 ): AuthorArticle | undefined {
   const authorIds = doc.frontMatter.authors;
-  const reviewedDate = doc.frontMatter.last_reviewed;
-  const lastReviewed =
-    typeof reviewedDate === 'string' && reviewedDate.length > 0
-      ? reviewedDate
-      : reviewedDate instanceof Date
-        ? reviewedDate.toISOString().slice(0, 10)
-        : undefined;
+  const lastReviewed = normalizedLastReviewed(doc.frontMatter.last_reviewed);
   if (
     doc.draft ||
     doc.unlisted ||

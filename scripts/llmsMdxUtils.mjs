@@ -38,7 +38,17 @@ function stripJsxFromProse(text, inlineRanges, offset) {
   }
   let out = text
     // Whole-line MDX imports only (do not eat instructional prose after the specifier).
-    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^import\s[\s\S]*?\sfrom\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
+    .replace(/^import\s+['"][^'"]+['"];?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
+    // Whole-statement MDX exports only (keyword-led, so prose starting "export " survives).
+    .replace(/^export\s*\{[^}]*\};?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
+    .replace(/^export[^\n]*\{\s*\n[\s\S]*?^[ \t]*}\s*;?\s*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)?$/gm, '')
+    .replace(/^export\s+(?:const|let|var|function|class|default|async\s+function)[^\n]*$/gm, '')
+    // Self-closing components; quote/brace-aware so ">" inside props does not end the tag.
+    .replace(
+      /<[A-Z][A-Za-z0-9]*\b(?:[^<>]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\{(?:[^{}]|\{[^{}]*\})*\})*\/>/g,
+      '',
+    )
     .replace(/<[A-Z][A-Za-z0-9]*\b[^<>]*\/>/g, '');
 
   // Remove innermost paired components first so nested same-name tags fully clear.
@@ -52,9 +62,29 @@ function stripJsxFromProse(text, inlineRanges, offset) {
     out = next;
   }
 
+  // Remove innermost HTML containers holding expressions first so nested
+  // wrappers clear fully; drop wrappers left empty by that removal.
+  const innermostContainer =
+    /<(ul|ol|div|span|section|article)\b[^>]*>(?:(?!<\1\b)[\s\S])*?<\/\1>/gi;
+  for (let i = 0; i < 32; i += 1) {
+    const next = out.replace(innermostContainer, (block) => {
+      if (block.includes('{')) {
+        return '';
+      }
+      const inner = block.slice(block.indexOf('>') + 1, block.lastIndexOf('</'));
+      return inner.trim() === '' ? '' : block;
+    });
+    if (next === out) {
+      break;
+    }
+    out = next;
+  }
+
+  // Remove standalone block-level MDX expressions (their own paragraph/line).
+  // String-aware brace tokens keep "}" inside quotes from ending the match.
   out = out.replace(
-    /<(?:ul|ol|div|span|section|article)\b[^>]*>[\s\S]*?<\/(?:ul|ol|div|span|section|article)>/gi,
-    (block) => (block.includes('{') ? '' : block),
+    /(^|\n\n)[ \t]*\{(?:[^{}"'`]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\{(?:[^{}"'`]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)*\})*\}[ \t]*(?=\n\n|$)/gm,
+    '$1',
   );
   return out.replace(new RegExp(`${marker}(\\d+)${marker}`, 'g'), (_, index) => literals[Number(index)]);
 }
