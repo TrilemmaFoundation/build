@@ -55,8 +55,11 @@ export function listDesignFiles(design) {
       const path = join(directory, entry.name);
       if (entry.isDirectory()) {
         walk(path);
-      } else if (entry.name !== MANIFEST) {
-        files.push(relative(design, path).split(sep).join("/"));
+      } else {
+        const file = relative(design, path).split(sep).join("/");
+        if (file !== MANIFEST) {
+          files.push(file);
+        }
       }
     }
   };
@@ -71,7 +74,7 @@ export function sha256(bytes) {
 /** Docusaurus repositories serve static files from static/; everything else uses public/. */
 export function publicDirFor(root) {
   const docusaurus = readdirSync(root).some((name) =>
-    /^docusaurus\.config\.(js|ts|mjs|cjs)$/.test(name),
+    /^docusaurus\.config\.(js|ts|mjs|cjs|mts|cts)$/.test(name),
   );
   return docusaurus ? "static" : "public";
 }
@@ -140,7 +143,7 @@ function stylesheetImports(source) {
         : null;
     const specifier = pattern?.exec(source.slice(tokens.lastIndex));
     if (specifier) {
-      imports.push(specifier.slice(1).find(Boolean).split("/").at(-1));
+      imports.push(specifier.slice(1).find(Boolean));
       tokens.lastIndex += specifier[0].length;
     }
   }
@@ -156,9 +159,23 @@ function checkHostStyles(root) {
   );
   for (const file of config.hostStyles) {
     const css = readFileSync(resolve(root, file), "utf8");
-    const imports = stylesheetImports(css);
-    const tokens = imports.indexOf("tokens.css");
-    const chrome = imports.indexOf("chrome.css");
+    const designDir = resolve(root, "src/design");
+    const fileDir = resolve(root, file, "..");
+    // Relative specifiers count only when they resolve into src/design/;
+    // alias/package specifiers keep basename leniency for other hosts.
+    const names = stylesheetImports(css).map((specifier) => {
+      if (!specifier.startsWith(".")) {
+        return specifier.split("/").at(-1);
+      }
+      const target = relative(designDir, resolve(fileDir, specifier))
+        .split(sep)
+        .join("/");
+      return target.startsWith("../") || target === ".."
+        ? null
+        : target.split("/").at(-1);
+    });
+    const tokens = names.indexOf("tokens.css");
+    const chrome = names.indexOf("chrome.css");
     assert.ok(tokens !== -1, `${file}: must import tokens.css`);
     assert.ok(chrome !== -1, `${file}: must import chrome.css`);
     assert.ok(
@@ -250,7 +267,6 @@ export function updateDesignManifest(root) {
     ]),
   );
   manifest.sha256 = sha;
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
   const checkerPath = resolve(root, SELF);
   const checker = readFileSync(checkerPath, "utf8");
@@ -263,6 +279,7 @@ export function updateDesignManifest(root) {
     null,
     2,
   )};\n`;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   writeFileSync(
     checkerPath,
     `${checker.slice(0, begin)}${block}${checker.slice(end)}`,

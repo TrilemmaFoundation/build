@@ -29,4 +29,12 @@ export function sanitizeAuthor(author: Author): Author {
 
 export const authors: Author[] = authorRecords.map((author) => sanitizeAuthor(author));
 
-export const authorsById = new Map(authors.map((author) => [author.id, author]));
+export function buildAuthorsById(records: readonly Author[]): Map<string, Author> {
+  const byId = new Map(records.map((author) => [author.id, author]));
+  if (byId.size !== records.length) {
+    throw new TypeError('Author registry must contain unique author IDs.');
+  }
+  return byId;
+}
+
+export const authorsById = buildAuthorsById(authors);
