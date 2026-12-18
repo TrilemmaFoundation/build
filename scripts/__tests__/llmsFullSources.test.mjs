@@ -93,6 +93,39 @@ describe('llmsFullSources', () => {
     }
   });
 
+  it('strips MDX from human .md, archetype .md/.mdx, and fixed doc sources', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'llms-mdx-'));
+    try {
+      for (const dir of ['docs', 'static', 'src/data']) {
+        fs.cpSync(path.join(ROOT, dir), path.join(root, dir), {recursive: true});
+      }
+      const mdxBody = "\nimport Widget from 'x';\n\nBody <Widget /> tail.\n";
+      const humanRel = 'docs/human/playbook/frame/frame.md';
+      fs.writeFileSync(path.join(root, humanRel), `${fs.readFileSync(path.join(root, humanRel), 'utf8')}${mdxBody}`);
+      const archetypeRel = 'docs/archetypes/forecasting-product.md';
+      fs.writeFileSync(path.join(root, archetypeRel), `${fs.readFileSync(path.join(root, archetypeRel), 'utf8')}${mdxBody}`);
+      fs.writeFileSync(
+        path.join(root, 'docs/archetypes/mdx-archetype.mdx'),
+        `---\ntitle: MDX archetype\n---\n${mdxBody}`,
+      );
+      fs.writeFileSync(path.join(root, 'docs/archetypes/index.mdx'), `---\ntitle: Index\n---\n\nIndex body.\n`);
+      const sources = buildLlmsFullSources(root);
+      for (const rel of [humanRel, archetypeRel, 'docs/archetypes/mdx-archetype.mdx']) {
+        const source = sources.find(([entryRel]) => entryRel === rel);
+        assert.ok(source, rel);
+        const body = source[2](fs.readFileSync(path.join(root, rel), 'utf8'));
+        assert.match(body, /Body/, rel);
+        assert.doesNotMatch(body, /import Widget|<Widget/, rel);
+      }
+      assert.ok(
+        !sources.some(([rel]) => rel === 'docs/archetypes/index.mdx'),
+        'index.mdx archetype overview must not be listed as an archetype source',
+      );
+    } finally {
+      fs.rmSync(root, {recursive: true, force: true});
+    }
+  });
+
   it('sorts sources deterministically', () => {
     const first = buildLlmsFullSources(ROOT).map(([rel]) => rel);
     const second = buildLlmsFullSources(ROOT).map(([rel]) => rel);

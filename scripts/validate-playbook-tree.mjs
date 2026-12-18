@@ -5,7 +5,6 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 import {resolveHumanSourceFile} from './agentDocsUtils.mjs';
-import {flattenPlaybookNodes} from './playbookTreeUtils.mjs';
 
 const HUMAN_DOCS_ROOT = 'docs/human';
 
@@ -41,6 +40,41 @@ function docIdToRelativePath(docId) {
   return `${HUMAN_DOCS_ROOT}/${docId}`;
 }
 
+function collectTreeNodes(nodes, treePath, errors) {
+  const collected = [];
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) {
+      errors.push(`${treePath}: playbook tree node must be an object`);
+      continue;
+    }
+    let valid = true;
+    if (typeof node.id !== 'string') {
+      errors.push(`${treePath}: playbook node id must be a string`);
+      valid = false;
+    }
+    if (typeof node.description !== 'string') {
+      errors.push(`${treePath}: playbook node description must be a string`);
+      valid = false;
+    }
+    if (typeof node.docId !== 'undefined' && typeof node.docId !== 'string') {
+      errors.push(`${treePath}: playbook node docId must be a string`);
+      valid = false;
+    }
+    if (typeof node.children !== 'undefined' && !Array.isArray(node.children)) {
+      errors.push(`${treePath}: playbook node children must be an array`);
+      valid = false;
+    }
+    if (!valid) {
+      continue;
+    }
+    collected.push(node);
+    if (Array.isArray(node.children)) {
+      collected.push(...collectTreeNodes(node.children, treePath, errors));
+    }
+  }
+  return collected;
+}
+
 /**
  * @param {string} [root]
  */
@@ -64,7 +98,7 @@ export function collectPlaybookTreeErrors(root = path.resolve(import.meta.dirnam
     return errors;
   }
 
-  const nodes = flattenPlaybookNodes(tree);
+  const nodes = collectTreeNodes(tree, treePath, errors);
   const docIds = new Set(
     nodes.map((node) => node.docId).filter((docId) => typeof docId === 'string'),
   );

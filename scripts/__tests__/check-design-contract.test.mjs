@@ -88,6 +88,27 @@ describe('checkDesignContract', () => {
     assert.throws(() => checkDesignContract(root), /src\/design: files differ from the canonical file list/);
   });
 
+  test('detects nested contract.json files', () => {
+    const root = fixture();
+    write(root, 'src/design/assets/contract.json', '{}');
+    assert.ok(listDesignFiles(join(root, 'src/design')).includes('assets/contract.json'));
+    assert.throws(() => checkDesignContract(root), /src\/design: files differ from the canonical file list/);
+  });
+
+  test('rejects same-basename decoy imports that do not resolve into src/design', () => {
+    const root = fixture();
+    write(root, 'src/css/tokens.css', '.decoy {}');
+    write(root, 'src/css/chrome.css', '.decoy {}');
+    write(root, hostStyles[0], "@import '../';\n@import './tokens.css';\n@import './chrome.css';\n");
+    assert.throws(() => checkDesignContract(root), /must import tokens\.css/);
+  });
+
+  test('accepts alias-form imports of the design stylesheets', () => {
+    const root = fixture();
+    write(root, hostStyles[0], "@import '@site/src/design/tokens.css';\n@import '@site/src/design/chrome.css';\n");
+    assert.equal(checkDesignContract(root), manifest.version);
+  });
+
   test('detects a missing design file', () => {
     const root = fixture();
     rmSync(join(root, 'src/design/tokens.css'));
@@ -221,8 +242,11 @@ describe('updateDesignManifest', () => {
   test('fails when the checker has no canonical block', () => {
     const root = fixture({ checker: true });
     setConfig(root, { canonical: true, hostStyles });
+    write(root, 'src/design/tokens.css', 'changed');
+    const manifestBefore = read(root, 'src/design/contract.json');
     write(root, 'scripts/check-design-contract.mjs', 'export {};\n');
     assert.throws(() => updateDesignManifest(root), /canonical block not found/);
+    assert.equal(read(root, 'src/design/contract.json'), manifestBefore);
   });
 });
 
@@ -240,6 +264,12 @@ describe('design file helpers', () => {
 
     assert.equal(publicDirFor(docusaurus), 'static');
     assert.equal(publicDirFor(mjs), 'static');
+    for (const extension of ['mts', 'cts']) {
+      const typed = fixture();
+      rmSync(join(typed, 'docusaurus.config.ts'));
+      write(typed, `docusaurus.config.${extension}`, 'export default {};');
+      assert.equal(publicDirFor(typed), 'static');
+    }
     assert.equal(publicDirFor(plain), 'public');
     assert.equal(publicAssetPath(docusaurus, 'assets/social/x.svg'), join(docusaurus, 'static/foundation/social/x.svg'));
     assert.equal(publicAssetPath(plain, 'assets/social/x.svg'), join(plain, 'public/foundation/social/x.svg'));

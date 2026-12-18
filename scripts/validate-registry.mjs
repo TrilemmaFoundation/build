@@ -25,7 +25,7 @@ function validateSameOriginStaticPath(root, value, label, field, errors) {
   // Caller already ran validatePublicHttpsUrl, so URL parsing succeeds.
   const url = new URL(value);
 
-  const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '');
   if (hostname !== SITE_HOST) {
     return;
   }
@@ -115,8 +115,11 @@ function documentedArchetypes(root, errors) {
   return new Set(
     fs
       .readdirSync(archetypesRoot)
-      .filter((name) => name.endsWith('.md') && name !== 'index.md')
-      .map((name) => path.basename(name, '.md')),
+      .filter(
+        (name) =>
+          /\.(md|mdx)$/.test(name) && name !== 'index.md' && name !== 'index.mdx',
+      )
+      .map((name) => path.basename(name, path.extname(name))),
   );
 }
 

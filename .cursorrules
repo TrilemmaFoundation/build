@@ -63,7 +63,7 @@ The shared Foundation header and footer come from the vendored design contract i
 ### Testing
 
 - Jest `moduleNameMapper`: `@site/*` → repo root, `@docusaurus/*` and `@theme/*` → `src/__mocks__/`.
-- Coverage collectors and **100% global thresholds** are defined in [`jest.config.js`](jest.config.js) (some paths are excluded there intentionally, e.g. swizzled theme).
+- Coverage collectors and thresholds are defined in [`jest.config.js`](jest.config.js): **100%** for `src/data/`, `src/utils/`, `src/client/`, and the author-page plugin; **90%** aggregate global threshold for the remaining collected UI code (some paths are excluded there intentionally, e.g. swizzled theme).
 
 ### Content & agent surfaces
 
