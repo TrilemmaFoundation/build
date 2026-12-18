@@ -1,6 +1,7 @@
 import {
   authors,
   authorsById,
+  buildAuthorsById,
   sanitizeAuthor,
   sanitizeAuthorUrl,
 } from '../authors';
@@ -9,6 +10,21 @@ describe('authors', () => {
   it('loads registry authors with public HTTPS profile URLs', () => {
     expect(authors.length).toBeGreaterThan(0);
     expect(authorsById.get('trilemma-foundation')?.url).toMatch(/^https:\/\//);
+  });
+
+  it('buildAuthorsById indexes unique authors and rejects duplicates', () => {
+    expect(
+      buildAuthorsById([
+        {id: 'a', name: 'A'},
+        {id: 'b', name: 'B'},
+      ]).get('b')?.name,
+    ).toBe('B');
+    expect(() =>
+      buildAuthorsById([
+        {id: 'a', name: 'First A'},
+        {id: 'a', name: 'Second A'},
+      ]),
+    ).toThrow('Author registry must contain unique author IDs.');
   });
 
   it('sanitizeAuthorUrl keeps public HTTPS URLs and drops unsafe values', () => {
