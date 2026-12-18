@@ -29,7 +29,7 @@ export function validatePublicHttpsUrl(value: string): string | null {
     return 'must not include credentials.';
   }
 
-  const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '');
   if (
     !hostname ||
     hostname === 'localhost' ||

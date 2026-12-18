@@ -14,6 +14,10 @@ Starter for durable workflow automation where bots and humans share explicit sta
 - Model states, escalation trees, compensating transactions in `architecture.md`.
 - Capture human-in-loop obligations and SLA clocks in `evaluation.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Never ship silent autonomous side effects until `demo.md` documents rollback drills.

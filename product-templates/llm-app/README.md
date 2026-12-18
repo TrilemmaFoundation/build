@@ -14,6 +14,10 @@ Opinionated starting point for retrieval-heavy LLM copilots with citations embed
 - Enumerate allowable tools/models and escalation paths inside `architecture.md`.
 - Capture dataset usage rights (license, terms, commercial and redistribution constraints) and grounding rules in `data-contract.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Keep `evaluation.md` current before expanding context windows arbitrarily.
