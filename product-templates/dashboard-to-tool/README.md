@@ -14,6 +14,10 @@ Use this scaffold when KPI walls exist but routed actionsâ€”and accountabilityâ€
 - Map every KPI to a mandated next step documented in `product-brief.md`.
 - Explain refresh cadences and alerting owners in `data-contract.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Treat `evaluation.md` as the guardrail tying UX changes to observable outcomes.

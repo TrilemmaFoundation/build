@@ -206,6 +206,22 @@ Body
     assert.equal(metadata.slug, '/playbook/frame');
   });
 
+  it('falls back when frontmatter title or description is empty or blank', () => {
+    const node = {
+      id: 'frame',
+      title: 'Frame',
+      description: 'Frame description',
+      docId: 'playbook/frame/frame',
+      to: '/docs/playbook/frame',
+    };
+    for (const [title, description] of [["''", "''"], ['"   "', '"   "']]) {
+      const sourceText = `---\ntitle: ${title}\ndescription: ${description}\n---\n\nBody\n`;
+      const metadata = metadataFromNode(sourceText, node);
+      assert.equal(metadata.title, 'Frame');
+      assert.equal(metadata.description, 'Frame description');
+    }
+  });
+
   it('falls back to a JSON sidebar label or node ID when no title is available', () => {
     const node = {id: 'fallback', description: 'Fallback', docId: 'fallback', to: '/docs/fallback'};
     assert.equal(metadataFromNode('Body', {...node, sidebarLabel: 'JSON navigation'}).title, 'JSON navigation');
@@ -428,6 +444,30 @@ slug: /playbook/another
       assert.equal(markdownLinks(overview).find((link) => link.url === `/agents/${entry.id}`).label, humanLink.label);
       assert.doesNotMatch(overview, /undefined|Stale JSON title/);
     }
+  });
+
+  it('rejects a root index docId that would collide with the mirror overview', () => {
+    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-docs-index-'));
+    writeFile(
+      tempRoot,
+      'src/data/humanPlaybook.data.json',
+      JSON.stringify([
+        {
+          id: 'home',
+          title: 'Home',
+          description: 'Home description',
+          docId: 'index',
+          to: '/docs',
+        },
+      ]),
+    );
+    writeFile(
+      tempRoot,
+      'docs/human/index.md',
+      `---\ntitle: Home\ndescription: Home description\n---\n\n# Home body\n`,
+    );
+    assert.throws(() => generateAgentDocs({root: tempRoot}), /collides with the generated mirror overview/);
+    assert.equal(fs.existsSync(path.join(tempRoot, 'docs', 'agents', 'human', 'index.md')), false);
   });
 
   it('rejects docIds that escape the agent mirror root', () => {

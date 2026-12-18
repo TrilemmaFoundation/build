@@ -116,13 +116,15 @@ export function metadataFromNode(sourceText, node) {
 
   const parsed = parseSourceFrontmatter(sourceText);
   const title =
-    typeof parsed.title === 'string'
+    typeof parsed.title === 'string' && parsed.title.trim()
       ? parsed.title
       : (node.title ?? node.sidebarLabel ?? node.id);
   const sidebarLabel =
     typeof parsed.sidebar_label === 'string' ? parsed.sidebar_label : node.sidebarLabel;
   const description =
-    typeof parsed.description === 'string' ? parsed.description : node.description;
+    typeof parsed.description === 'string' && parsed.description.trim()
+      ? parsed.description
+      : node.description;
   const slug = agentSlugFromHumanTo(node.to);
 
   return {

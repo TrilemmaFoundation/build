@@ -243,6 +243,18 @@ describe('DocItemContent', () => {
     ).toHaveTextContent('By Mohammad Ashkani, Trilemma Foundation');
   });
 
+  it('renders a duplicated frontmatter author only once', () => {
+    renderDoc(
+      {authors: ['mohammad-ashkani', 'mohammad-ashkani']},
+      '@site/docs/human/playbook/duplicate-author.md',
+      {includeReadTime: false},
+    );
+    expect(screen.getAllByRole('link', {name: 'Mohammad Ashkani'})).toHaveLength(1);
+    expect(
+      screen.getByRole('link', {name: 'Mohammad Ashkani'}).parentElement,
+    ).toHaveTextContent('By Mohammad Ashkani');
+  });
+
   it('drops unknown coauthors from native byline links', () => {
     renderDoc(
       {authors: ['unknown-author', 'rowan-lindsay']},

@@ -221,6 +221,97 @@ Body <Foo /> tail.
     assert.doesNotMatch(out, /<Foo/);
   });
 
+  it('stripMdxForPlainText removes side-effect imports and export statements', () => {
+    assert.equal(stripMdxForPlainText("import './x.css';\n\nBody"), 'Body');
+    assert.equal(stripMdxForPlainText("import 'mod';\n\nBody"), 'Body');
+    assert.equal(
+      stripMdxForPlainText("export const meta = {title: 'x'};\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText("export const meta = {\n  title: 'x',\n};\n\nBody"),
+      'Body',
+    );
+    assert.equal(stripMdxForPlainText('export {a, b};\n\nBody'), 'Body');
+    assert.equal(
+      stripMdxForPlainText("import Foo from 'x'; // note\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText("import './x.css'; // note\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText("import Foo from 'x'; /* note */\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText("export const meta = {\n  title: 'x',\n  };\n\nBody"),
+      'Body',
+    );
+    assert.equal(
+      stripMdxForPlainText('export the results carefully\nKeep'),
+      'export the results carefully\nKeep',
+    );
+  });
+
+  it('stripMdxForPlainText removes self-closing JSX with ">" inside props', () => {
+    for (const source of [
+      '<Widget onClick={() => go()} />\nBody',
+      '<Widget prop="a > b" />\nBody',
+      "<Widget prop='a > b' />\nBody",
+      '<Widget style={{margin: 1 > 0 ? 2 : 3}} />\nBody',
+      '<Widget visible={count > 0} />\nBody',
+      '<Widget label={`a > b`} />\nBody',
+    ]) {
+      assert.equal(stripMdxForPlainText(source), 'Body', source);
+    }
+    assert.equal(stripMdxForPlainText('<Widget prop="x" />\nBody'), 'Body');
+  });
+
+  it('stripMdxForPlainText removes nested HTML containers with expressions fully', () => {
+    assert.equal(
+      stripMdxForPlainText('<div><div>{items}</div></div>\nProse after'),
+      'Prose after',
+    );
+    assert.equal(
+      stripMdxForPlainText('<div><ul>{items.map((i) => i)}</ul></div>\nProse'),
+      'Prose',
+    );
+    assert.equal(
+      stripMdxForPlainText('<div><span>{value}</span></div>\nProse'),
+      'Prose',
+    );
+    assert.equal(
+      stripMdxForPlainText('<div>{items}</div>\nProse after'),
+      'Prose after',
+    );
+    const plain = '<ul>\n  <li>One</li>\n</ul>';
+    assert.equal(stripMdxForPlainText(plain), plain);
+  });
+
+  it('stripMdxForPlainText removes standalone block expressions but keeps prose braces', () => {
+    assert.equal(
+      stripMdxForPlainText('Before\n\n{items.map((a) => a.name)}\n\nAfter'),
+      'Before\n\nAfter',
+    );
+    assert.equal(
+      stripMdxForPlainText('Before\n\n{\n  items.map((a) => a.name)\n}\n\nAfter'),
+      'Before\n\nAfter',
+    );
+    assert.equal(
+      stripMdxForPlainText('Before\n\n{fn({a: "}"})}\n\nAfter'),
+      'Before\n\nAfter',
+    );
+    assert.equal(stripMdxForPlainText('Use {name} here.'), 'Use {name} here.');
+    assert.equal(
+      stripMdxForPlainText('{name} is a variable.'),
+      '{name} is a variable.',
+    );
+    const fenced = 'Before\n\n```jsx\n{items.map((a) => a.name)}\n```\n\nAfter';
+    assert.equal(stripMdxForPlainText(fenced), fenced);
+  });
+
   it('stripYamlFrontmatter preserves plain text and malformed blocks', () => {
     assert.equal(stripYamlFrontmatter('Plain text'), 'Plain text');
     assert.equal(

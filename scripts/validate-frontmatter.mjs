@@ -145,12 +145,18 @@ function loadAuthorIds(root, errors) {
   }
 }
 
+function validateRequiredStringField(frontmatter, field, filePath, errors) {
+  if (!Object.hasOwn(frontmatter, field)) {
+    errors.push(`${filePath}: missing required frontmatter field '${field}'`);
+  } else if (typeof frontmatter[field] !== 'string') {
+    errors.push(`${filePath}: ${field} must be a string value`);
+  }
+}
+
 function validateMirrorFile(filePath, frontmatter) {
   const errors = [];
   for (const field of ['title', 'description']) {
-    if (!Object.hasOwn(frontmatter, field)) {
-      errors.push(`${filePath}: missing required frontmatter field '${field}'`);
-    }
+    validateRequiredStringField(frontmatter, field, filePath, errors);
   }
 
   if (!Object.hasOwn(frontmatter, 'content_kind')) {
@@ -174,6 +180,11 @@ function validateCanonicalFile(filePath, frontmatter, authorIds) {
   for (const field of baseRequiredFields) {
     if (!Object.hasOwn(frontmatter, field)) {
       errors.push(`${filePath}: missing required frontmatter field '${field}'`);
+    }
+  }
+  for (const field of ['title', 'description']) {
+    if (Object.hasOwn(frontmatter, field) && typeof frontmatter[field] !== 'string') {
+      errors.push(`${filePath}: ${field} must be a string value`);
     }
   }
 
