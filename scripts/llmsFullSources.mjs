@@ -18,14 +18,14 @@ export function buildLlmsFullSources(root) {
     ['static/llms.txt', 'Discovery file', stripYamlFrontmatter],
     ['static/registry.json', 'Machine-readable registry', stripYamlFrontmatter],
     ['static/schemas/product.schema.json', 'Product schema', stripYamlFrontmatter],
-    ['docs/templates/index.md', 'Templates overview', stripYamlFrontmatter],
-    ['docs/agents/index.md', 'Agents hub', stripYamlFrontmatter],
-    ['docs/archetypes/index.md', 'Archetypes overview', stripYamlFrontmatter],
-    ['docs/contribute/how-to-contribute.md', 'Contribution workflow', stripYamlFrontmatter],
-    ['docs/showcase/microproducts.md', 'Showcase summaries', stripYamlFrontmatter],
-    ['docs/standards/folder-contract.md', 'Standard folder contract', stripYamlFrontmatter],
-    ['docs/standards/maturity-model.md', 'Maturity model', stripYamlFrontmatter],
-    ['docs/standards/what-counts-as-good.md', 'What counts as a good microproduct', stripYamlFrontmatter],
+    ['docs/templates/index.md', 'Templates overview', stripFrontmatterAndMdxForLlms],
+    ['docs/agents/index.md', 'Agents hub', stripFrontmatterAndMdxForLlms],
+    ['docs/archetypes/index.md', 'Archetypes overview', stripFrontmatterAndMdxForLlms],
+    ['docs/contribute/how-to-contribute.md', 'Contribution workflow', stripFrontmatterAndMdxForLlms],
+    ['docs/showcase/microproducts.md', 'Showcase summaries', stripFrontmatterAndMdxForLlms],
+    ['docs/standards/folder-contract.md', 'Standard folder contract', stripFrontmatterAndMdxForLlms],
+    ['docs/standards/maturity-model.md', 'Maturity model', stripFrontmatterAndMdxForLlms],
+    ['docs/standards/what-counts-as-good.md', 'What counts as a good microproduct', stripFrontmatterAndMdxForLlms],
   ];
 
   const humanPlaybookTree = JSON.parse(
@@ -36,9 +36,7 @@ export function buildLlmsFullSources(root) {
   for (const node of flattenPlaybookNodes(humanPlaybookTree).filter((entry) => entry.docId)) {
     const sourcePath = resolveHumanSourceFile(humanDocsRoot, node.docId);
     const relativePath = path.relative(root, sourcePath).split(path.sep).join('/');
-    const transform = sourcePath.endsWith('.mdx')
-      ? stripFrontmatterAndMdxForLlms
-      : stripYamlFrontmatter;
+    const transform = stripFrontmatterAndMdxForLlms;
     const {title} = parseSourceFrontmatter(fs.readFileSync(sourcePath, 'utf8'));
     const label = typeof title === 'string' && title.trim() ? title : node.title ?? node.id;
     sources.push([relativePath, label, transform]);
@@ -47,13 +45,15 @@ export function buildLlmsFullSources(root) {
   const archetypeDir = path.join(root, 'docs', 'archetypes');
   const archetypeFiles = fs
     .readdirSync(archetypeDir)
-    .filter((name) => name.endsWith('.md') && name !== 'index.md')
+    .filter(
+      (name) => /\.(md|mdx)$/.test(name) && name !== 'index.md' && name !== 'index.mdx',
+    )
     .sort((a, b) => a.localeCompare(b, 'en'));
 
   for (const file of archetypeFiles) {
-    const id = path.basename(file, '.md');
+    const id = path.basename(file, path.extname(file));
     const rel = path.join('docs', 'archetypes', file);
-    sources.push([rel, `Archetype: ${id}`, stripYamlFrontmatter]);
+    sources.push([rel, `Archetype: ${id}`, stripFrontmatterAndMdxForLlms]);
   }
 
   sources.sort(([a], [b]) => a.localeCompare(b, 'en'));

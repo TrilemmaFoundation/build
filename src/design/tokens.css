@@ -1,4 +1,4 @@
-/* Trilemma design contract 1.1.0. Canonical owner: website_v2. */
+/* Trilemma design contract 2.0.0. Canonical owner: website_v2. */
 :root {
   --tf-primary-navy: #1E1E44;
   --tf-azure-bold: #5858C8;
@@ -6,6 +6,7 @@
   --tf-digital-amber: #FF9940;
   --tf-peach-glow: #FFC999;
   --tf-ghost-white: #F1F1F9;
+  --tf-white: #FFFFFF;
   --tf-ink-black: #0A0A14;
   --tf-background: var(--tf-ghost-white);
   --tf-foreground: var(--tf-ink-black);
@@ -57,5 +58,6 @@
   --tf-width-wide: 80rem;
   --tf-shadow-action: 0 4px 4px rgba(10, 10, 20, .9);
   --tf-header-height: 3.5rem;
+  --tf-chrome-z: 50;
 }
 @media (min-width: 640px) { :root { --tf-header-height: 4rem; } }

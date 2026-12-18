@@ -118,6 +118,43 @@ describe('documentation contracts', () => {
     }
   });
 
+  it('does not cite products removed from the aligned Showcase on archetype pages', () => {
+    for (const slug of archetypeSlugs()) {
+      assert.doesNotMatch(
+        read(`docs/archetypes/${slug}.md`),
+        /OddsFox|HonestRoles|SurgRisk/,
+        `${slug} must not cite products removed from the Showcase`,
+      );
+    }
+  });
+
+  it('describes the enforced Jest coverage thresholds in .cursorrules', () => {
+    const rules = read('.cursorrules');
+    const jestConfig = read('jest.config.js');
+    const globalMatch = jestConfig.match(/global:\s*\{\s*statements:\s*(\d+)/);
+    assert.ok(globalMatch, 'jest.config.js must declare a global statements threshold');
+    assert.doesNotMatch(rules, /100% global thresholds/);
+    assert.ok(
+      rules.includes(`${globalMatch[1]}%`),
+      `.cursorrules must state the ${globalMatch[1]}% aggregate global threshold`,
+    );
+    assert.match(rules, /100%/);
+  });
+
+  it('provides the README setup TODO that every starter demo presupposes', () => {
+    const startersDir = path.join(ROOT, 'product-templates');
+    for (const entry of fs.readdirSync(startersDir, {withFileTypes: true})) {
+      if (!entry.isDirectory()) {
+        continue;
+      }
+      const demo = read(`product-templates/${entry.name}/demo.md`);
+      assert.match(demo, /Complete setup TODO in README/, entry.name);
+      const readme = read(`product-templates/${entry.name}/README.md`);
+      assert.match(readme, /^### Setup$/m, entry.name);
+      assert.match(readme, /TODO:/, entry.name);
+    }
+  });
+
   it('generates llms-full.txt during npm run dev', () => {
     assert.match(packageJson.scripts.predev, /generate-llms-full\.mjs/);
   });

@@ -85,6 +85,66 @@ describe('frontmatter parsing and validation', () => {
     );
   });
 
+  it('rejects non-string title and description but allows empty strings', () => {
+    hasError(
+      validate(frontmatter(validMission.replace('title: Mission', 'title: 123'))),
+      'title must be a string value',
+    );
+    hasError(
+      validate(
+        frontmatter(
+          validMission.replace(
+            'description: Why this hub exists.',
+            'description: [a, b]',
+          ),
+        ),
+      ),
+      'description must be a string value',
+    );
+    hasError(
+      validate(frontmatter(validMission.replace('title: Mission', 'title: true'))),
+      'title must be a string value',
+    );
+    hasError(
+      validate(frontmatter(validMission.replace('title: Mission', 'title: null'))),
+      'title must be a string value',
+    );
+    assert.deepEqual(
+      validate(
+        frontmatter(
+          validMission
+            .replace('title: Mission', "title: ''")
+            .replace('description: Why this hub exists.', "description: ''"),
+        ),
+      ),
+      [],
+    );
+    hasError(
+      validate(undefined, (root) =>
+        writeFile(
+          root,
+          'docs/agents/human/bad-title.md',
+          frontmatter(
+            ['title: 123', 'description: Mirror.', 'content_kind: mirror'].join('\n'),
+          ),
+        ),
+      ),
+      'title must be a string value',
+    );
+    hasError(
+      validate(undefined, (root) =>
+        writeFile(
+          root,
+          'docs/agents/human/bad-description.md',
+          frontmatter(
+            ['title: Mirror', 'description: [a, b]', 'content_kind: mirror'].join('\n'),
+          ),
+        ),
+      ),
+      'description must be a string value',
+    );
+  });
+
   it('validates list fields and known authors', () => {
     hasError(
       validate(frontmatter(`${validMission}\ntags: intro`)),

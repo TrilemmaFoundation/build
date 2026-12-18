@@ -132,6 +132,19 @@ describe('authorPagesPlugin', () => {
     expect(addRoute).not.toHaveBeenCalled();
   });
 
+  it('rejects duplicate author IDs before registering any routes', () => {
+    const siteDir = writeSite([
+      {id: 'ada', name: 'First Ada'},
+      {id: 'ada', name: 'Second Ada'},
+    ]);
+    siteDirs.push(siteDir);
+    const addRoute = jest.fn();
+    expect(() => addRoutes(siteDir, {}, addRoute)).toThrow(
+      'Author registry must contain unique author IDs.',
+    );
+    expect(addRoute).not.toHaveBeenCalled();
+  });
+
   it('omits absent and non-string optional profile fields', () => {
     const siteDir = writeSite([
       {id: 'absent', name: 'Absent Profile'},

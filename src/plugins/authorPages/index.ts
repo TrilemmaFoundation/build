@@ -30,6 +30,10 @@ function loadAuthors(siteDir: string): AuthorRecord[] {
   if (!Array.isArray(authorRecords) || !authorRecords.every(isAuthorRecord)) {
     throw new TypeError('Author registry must contain route-safe author records.');
   }
+  const ids = new Set(authorRecords.map((author) => author.id));
+  if (ids.size !== authorRecords.length) {
+    throw new TypeError('Author registry must contain unique author IDs.');
+  }
   return authorRecords.map((author) => ({
     id: author.id,
     name: author.name,

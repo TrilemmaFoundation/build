@@ -60,7 +60,13 @@ function DocByline(): ReactNode {
       : 'module';
   const isInstitutional = institutionalContentKinds.has(contentKind);
   const authorIds = Array.isArray(buildFrontMatter.authors)
-    ? buildFrontMatter.authors.filter((authorId): authorId is string => typeof authorId === 'string')
+    ? [
+        ...new Set(
+          buildFrontMatter.authors.filter(
+            (authorId): authorId is string => typeof authorId === 'string',
+          ),
+        ),
+      ]
     : [];
   const bylineAuthorIds =
     isInstitutional && authorIds.length === 0

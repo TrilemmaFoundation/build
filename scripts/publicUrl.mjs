@@ -18,7 +18,7 @@ export function validatePublicHttpsUrl(value) {
     return 'must not include credentials.';
   }
 
-  const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '');
   const ipCandidate = hostname.replace(/^\[|\]$/g, '');
   if (
     !hostname ||
