@@ -28,5 +28,13 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "dependabot/**": true
+    }
+  },
+  "ignoreCommand": "sh scripts/ignore-maintenance.sh"
 }
