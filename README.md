@@ -100,3 +100,10 @@ change is picked up in the checker script and can be used by others.
 ## Shared Foundation design
 
 See the [versioned design contract](src/design/README.md).
+
+## Deployment Review
+
+Batch related fixes into one push after the local checks pass. Ship urgent fixes immediately.
+Use local previews for ordinary branches. Request a protected CLI preview of the verified revision for integration or design review. Confirm the team, project and preview environment before uploading. Never include production credentials.
+Main deploys automatically. The production filter skips only known project maintenance files across the full deployed range. Unknown history, application changes and explicit redeploys build.
+Keep Dependabot eligible for previews until equivalent checks pass and the dashboard command has been reconciled. Keep mandatory review checks in place.
