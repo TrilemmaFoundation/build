@@ -266,45 +266,17 @@ The tests verify the expected behaviour.
 
 The layers reinforce each other rather than asking a single chat session to hold the entire system together.
 
-## A Practical Implementation: Pad
+## An Earlier Implementation With Pad
 
-There are many ways to implement ticket-based development.
+We previously used [Pad](https://www.getpad.dev/), an open-source project management system for developers and coding agents. Its local server exposed a browser interface and stored project data in SQLite. Developers and agents could use the same project state through the browser, CLI, agent skills, and MCP.
 
-For our current workflow, we use [Pad](https://www.getpad.dev/), an open-source project management system designed around developers and coding agents.
-
-The important property is not that Pad has a task board.
-
-Almost every project management system has a task board.
-
-The useful property is that the project state is accessible to both the human and the agent.
-
-Our current setup is deliberately local:
-
-```text
-Pad
-├── local server
-├── localhost web UI
-├── SQLite state
-├── CLI
-├── agent skills
-└── MCP integration
-```
-
-Pad runs locally, with its web interface on `127.0.0.1:7777` and project data stored locally in SQLite. Agents reach that same state through the CLI, installed skills, and MCP rather than through a separate prompt-side tracker. See the [Pad getting started guide](https://www.getpad.dev/docs) for installation.
-
-A repository is linked to a Pad workspace. The same workspace can then be accessed through the browser, CLI, or supported coding agents.
-
-Pad holds intent, status, decisions, and handoffs. Git holds the code. CI holds independent verification.
-
-This matters because the agent does not need a separate imitation of the project management system inside its prompt.
-
-The project state already exists.
+Each repository was linked to a workspace that held intent, status, decisions, and handoffs. Git held the code, and CI provided independent verification. Sharing project state meant agents could pick up work without reconstructing the project from chat history.
 
 ## More Than Tasks
 
 A useful agentic project contains several different kinds of state.
 
-Our Pad workspace uses two collections for executable work:
+Use separate collections for executable work and multi-ticket plans:
 
 ```text
 Work
@@ -363,7 +335,7 @@ Remember to update the docs.
 
 Or they end up in increasingly large agent instruction files that every task must ingest.
 
-Pad provides **conventions** and **playbooks** for encoding project-specific practices that agents can use during work.
+Project guidance can encode conventions and playbooks that agents can use during work.
 
 Conceptually, the architecture becomes:
 
@@ -576,9 +548,7 @@ Before substantial implementation begins:
 
 The exact tooling is secondary.
 
-Pad currently provides a particularly clean implementation because humans and agents share Work, Plans, conventions, and playbooks in one local system.
-
-But the underlying principle is more important than the product:
+The underlying principle is more important than any particular tool:
 
 **Do not make the conversation your software development process.**
 

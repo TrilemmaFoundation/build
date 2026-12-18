@@ -15,28 +15,20 @@
       "placement": "left"
     },
     {
-      "type": "group",
-      "id": "resources",
-      "label": "Resources",
-      "placement": "left",
-      "items": [
-        {
-          "type": "link",
-          "id": "playbook",
-          "label": "Playbook",
-          "description": "Open-source guides for building technical talent.",
-          "href": "https://build.trilemma.foundation",
-          "newTab": true
-        },
-        {
-          "type": "link",
-          "id": "catalog",
-          "label": "Catalog",
-          "description": "Curated datasets and build paths.",
-          "href": "https://data.trilemma.foundation",
-          "newTab": true
-        }
-      ]
+      "type": "link",
+      "id": "playbook",
+      "label": "Playbook",
+      "href": "https://build.trilemma.foundation",
+      "newTab": true,
+      "placement": "left"
+    },
+    {
+      "type": "link",
+      "id": "catalog",
+      "label": "Catalog",
+      "href": "https://data.trilemma.foundation",
+      "newTab": true,
+      "placement": "left"
     },
     {
       "type": "link",
@@ -49,86 +41,62 @@
       "placement": "right"
     },
     {
-      "type": "group",
-      "id": "about",
-      "label": "About",
-      "placement": "right",
+      "type": "link",
+      "id": "manifesto",
+      "label": "Manifesto",
+      "href": "/manifesto",
       "activePaths": [
-        "/team",
-        "/projects",
-        "/opportunities",
         "/manifesto"
       ],
-      "items": [
-        {
-          "type": "link",
-          "id": "people",
-          "label": "People",
-          "href": "/team",
-          "activePaths": [
-            "/team"
-          ]
-        },
-        {
-          "type": "link",
-          "id": "projects",
-          "label": "Projects",
-          "href": "/projects",
-          "activePaths": [
-            "/projects"
-          ]
-        },
-        {
-          "type": "link",
-          "id": "opportunities",
-          "label": "Opportunities",
-          "href": "/opportunities",
-          "activePaths": [
-            "/opportunities"
-          ]
-        },
-        {
-          "type": "link",
-          "id": "manifesto",
-          "label": "Manifesto",
-          "href": "/manifesto",
-          "activePaths": [
-            "/manifesto"
-          ]
-        }
-      ]
+      "placement": "right"
+    },
+    {
+      "type": "link",
+      "id": "projects",
+      "label": "Projects",
+      "href": "/projects",
+      "activePaths": [
+        "/projects"
+      ],
+      "placement": "right"
     }
   ],
   "social": [
     {
       "name": "Discord",
       "fullName": "Discord",
-      "href": "https://discord.gg/AS7WMx7Cy2"
+      "href": "https://discord.gg/AS7WMx7Cy2",
+      "icon": "discord"
     },
     {
       "name": "X",
       "fullName": "X (Twitter)",
-      "href": "https://x.com/TrilemmaFdn"
+      "href": "https://x.com/TrilemmaFdn",
+      "icon": "x"
     },
     {
       "name": "LinkedIn",
       "fullName": "LinkedIn",
-      "href": "https://www.linkedin.com/company/trilemma-foundation/"
+      "href": "https://www.linkedin.com/company/trilemma-foundation/",
+      "icon": "linkedin"
     },
     {
       "name": "YouTube",
       "fullName": "YouTube",
-      "href": "https://www.youtube.com/@TrilemmaFoundation"
+      "href": "https://www.youtube.com/@TrilemmaFoundation",
+      "icon": "youtube"
     },
     {
       "name": "GitHub",
       "fullName": "GitHub",
-      "href": "https://github.com/TrilemmaFoundation"
+      "href": "https://github.com/TrilemmaFoundation",
+      "icon": "github"
     },
     {
       "name": "Email",
       "fullName": "Email",
-      "href": "mailto:matt@trilemma.foundation"
+      "href": "mailto:matt@trilemma.foundation",
+      "icon": "mail"
     }
   ],
   "legal": [
@@ -144,5 +112,19 @@
       "label": "Terms and Conditions",
       "href": "/terms"
     }
-  ]
+  ],
+  "disclosure": {
+    "title": "Trilemma Foundation",
+    "description": "Trilemma Foundation is the operating name of Trilemma Tournament Foundation, a federally incorporated Canadian nonprofit and registered charity dedicated to advancing education in technology, artificial intelligence, and data science.",
+    "domainOwnership": "Trilemma Tournament Foundation owns and operates trilemma.foundation, its official website.",
+    "registeredOfficeLabel": "Registered Office",
+    "registeredOffice": [
+      "526-5399 Cedarbridge Way",
+      "Richmond, BC V6X 0L6, Canada"
+    ],
+    "details": [
+      "CRA Charity Registration: 745663427 RR 0001",
+      "Federal Corporation Number: 1639419-1"
+    ]
+  }
 }

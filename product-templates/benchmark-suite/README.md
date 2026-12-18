@@ -14,6 +14,10 @@ Opinionated layout for repeatable benchmark harnesses, leaderboards, and regress
 - Freeze dataset usage rights (license, terms reviewed, provenance) in `data-contract.md` before leaderboard publication.
 - Document statistical thresholds and rerun policies in `evaluation.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Keep `architecture.md` honest about GPUs, quotas, anonymization pipelines.

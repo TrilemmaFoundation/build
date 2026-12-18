@@ -14,6 +14,10 @@ Begin here when programmatic APIs—not dashboards—carry the analytic value pr
 - Describe schema stability windows and versioning in `data-contract.md`.
 - Pair offline evaluation harness specs with SLA expectations in `evaluation.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Fill `product.yaml` with production-readiness cues as they emerge.

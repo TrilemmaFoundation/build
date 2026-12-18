@@ -6,4 +6,6 @@ Before finishing work, run `npm run check`. Fix lint, type, and test failures yo
 
 ## Local header
 
-Every route renders one Build-local header with a centered 44px Trilemma Foundation symbol link. From 997px, Humans and Agents sit on the symbol's left and Templates and Showcase on its right. Narrower widths keep those four routes in one scrolling row under the symbol. Keep the page drawer and search available; do not add the Foundation global navigation to this subdomain.
+Every route renders the shared Foundation header from the vendored design contract in `src/design/` (`FoundationHeader`, version in `src/design/contract.json`). The swizzled `src/theme/Navbar` passes this site's own items: Humans and Agents on the left, Templates and Showcase on the right, and the "Build Trilemma" site name. The centred symbol links to https://www.trilemma.foundation. Search, and on doc pages below 997px the "Pages" docs sidebar, are `extraActions`, so they sit in the header's desktop group at 1024px and wider and in the mobile menu below that. Docusaurus's own navbar and drawer are not rendered, so only one header and one overlay exist. Do not pass www's link list or add the Foundation global navigation to this subdomain.
+
+Do not edit `src/design/`, `static/foundation/` or `scripts/check-design-contract.mjs`; they are checksummed. Run `npm run check:design` after changing anything that touches them.

@@ -14,6 +14,10 @@ Transition notebooks, benchmarks, or one-off analyses into reproducible software
 - Mirror experimental notebooks with referenced datasets and versions inside `architecture.md`.
 - Capture promotion criteria explicitly in `roadmap.md` and `evaluation.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Commit to honest `maturity` fields in `product.yaml` early.

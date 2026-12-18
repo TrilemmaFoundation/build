@@ -14,6 +14,10 @@ Condensed scaffolding for cohort capstones with mentorship affordances wired int
 - Name faculty + student responsibilities in `product-brief.md`.
 - Make grading rubrics legible bots can parse inside `evaluation.md`.
 
+### Setup
+
+TODO: document clone, install, configuration, and run steps here so the demo in `demo.md` can be replayed.
+
 ## Repository hygiene
 
 - Maintain candid `idea`/`spec` statuses until advisors sign off changes.
