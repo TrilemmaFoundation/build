@@ -29,6 +29,7 @@ export function generateAgentDocs({root = path.resolve(import.meta.dirname, '..'
   fs.rmSync(agentMirrorRoot, {recursive: true, force: true});
   fs.mkdirSync(agentMirrorRoot, {recursive: true});
 
+  const overviewPath = path.resolve(agentMirrorRoot, 'index.md');
   const written = [];
   const excludedDocIds = new Set();
   const documentTitles = new Map();
@@ -47,13 +48,17 @@ export function generateAgentDocs({root = path.resolve(import.meta.dirname, '..'
       agentMirrorRoot,
       path.join(agentMirrorRoot, `${node.docId}.md`),
     );
+    if (outputPath === overviewPath) {
+      throw new Error(
+        `Playbook docId '${node.docId}' collides with the generated mirror overview at index.md; root index docs cannot be mirrored`,
+      );
+    }
     fs.mkdirSync(path.dirname(outputPath), {recursive: true});
     fs.writeFileSync(outputPath, output, 'utf8');
     written.push(node.docId);
   }
 
   const overview = renderAgentMirrorOverview(humanPlaybookTree, excludedDocIds, documentTitles);
-  const overviewPath = path.join(agentMirrorRoot, 'index.md');
   fs.writeFileSync(overviewPath, overview, 'utf8');
 
   written.sort((a, b) => a.localeCompare(b, 'en'));

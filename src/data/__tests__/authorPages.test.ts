@@ -130,6 +130,26 @@ describe('buildAuthorPageData', () => {
     expect(result[0].articles).toEqual([]);
   });
 
+  it('excludes malformed review dates and invalid Date values without throwing', () => {
+    const malformed = [
+      doc('Garbage date', '/docs/garbage-date', 'not-a-date', ['ada']),
+      doc('Impossible month', '/docs/impossible-month', '2026-13-45', ['ada']),
+      doc('Impossible day', '/docs/impossible-day', '2026-02-30', ['ada']),
+      doc('Padded date', '/docs/padded-date', ' 2026-08-25 ', ['ada']),
+      doc('Invalid Date', '/docs/invalid-date', '2026-08-25', ['ada'], {
+        frontMatter: {authors: ['ada'], last_reviewed: new Date(Number.NaN)},
+      }),
+      doc('Valid date', '/docs/valid-date', '2026-01-01', ['ada']),
+    ];
+    let result: ReturnType<typeof buildAuthorPageData> | undefined;
+    expect(() => {
+      result = buildAuthorPageData(allContent(malformed), authors);
+    }).not.toThrow();
+    expect(result?.[0].articles.map((article) => article.permalink)).toEqual([
+      '/docs/valid-date',
+    ]);
+  });
+
   it('does not catalog articles whose review date is an empty string', () => {
     expect(
       buildAuthorPageData(

@@ -54,10 +54,6 @@ Follow the [folder contract](/standards/folder-contract):
 - Explainability
 - Stability over time
 
-## Reference products
-
-- SurgRisk
-
 ## Common mistakes
 
 - Producing a score with no recommended action

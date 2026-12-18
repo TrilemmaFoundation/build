@@ -143,6 +143,15 @@ describe('registry and starter validation', () => {
         error.includes('does not exist under static/ (does-not-exist.md)'),
       ),
     );
+    writeFile(root, 'static/registry.json', JSON.stringify(registry([{
+      ...product('known-archetype'),
+      agent_entrypoint: 'https://build.trilemma.foundation../does-not-exist.md',
+    }])));
+    assert.ok(
+      collectRegistryErrors(root).some((error) =>
+        error.includes('does not exist under static/ (does-not-exist.md)'),
+      ),
+    );
   });
 
   it('rejects same-origin URLs whose decoded path escapes static/', () => {
@@ -309,6 +318,28 @@ describe('registry and starter validation', () => {
         ),
       ),
       errors.join('\n'),
+    );
+  });
+
+  it('accepts archetype pages written as .mdx and ignores other files', () => {
+    fs.rmSync(path.join(root, 'docs/archetypes/known-archetype.md'));
+    writeFile(root, 'docs/archetypes/known-archetype.mdx', '# Known\n');
+    writeFile(root, 'docs/archetypes/notes.txt', 'not a page\n');
+    assert.deepEqual(collectRegistryErrors(root), []);
+  });
+
+  it('does not treat an index.mdx page as a documented archetype', () => {
+    fs.rmSync(path.join(root, 'docs/archetypes/index.md'));
+    writeFile(root, 'docs/archetypes/index.mdx', '# Index\n');
+    writeFile(
+      root,
+      'static/registry.json',
+      JSON.stringify(registry([product('index')])),
+    );
+    assert.ok(
+      collectRegistryErrors(root).some((error) =>
+        error.includes("products[0].archetype 'index' is not a documented archetype"),
+      ),
     );
   });
 
