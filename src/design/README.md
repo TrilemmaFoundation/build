@@ -1,4 +1,4 @@
-# Foundation design contract — 2.0.6
+# Foundation design contract — 2.0.10
 
 Canonical owner: `TrilemmaFoundation/website_v2`. The contract is vendored byte-for-byte into
 other repositories (Next 16 + Tailwind 4, Docusaurus 3, Vite + Tailwind 3). `contract.json`
@@ -84,7 +84,12 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
 - The header is `position: fixed`, 3.5rem high (4rem from 640px), and stacks at `--tf-chrome-z`
   (50). It is not sticky. The logo stays centred at any text size: the side columns shrink
   (`minmax(0, 1fr)`) instead of pushing it off centre.
-- Pages offset their content by the measured header height. The header publishes it as
+- 3.5rem/4rem is the minimum. At 1024px and wider, links and buttons that do not fit on one row
+  (enlarged text, long labels) wrap, and the header grows to hold them. On www at 200% text it
+  is 196px from 1024px to at least 1536px, where one row would be 128px. At these widths the
+  side gutters do not grow past 24px.
+- Pages offset their content by the measured header height, which can exceed
+  `--tf-header-height`. The header publishes it as
   `--foundation-shell-height` on `<html>` (ResizeObserver, removed on unmount). Use:
 
   ```css
@@ -96,13 +101,26 @@ and `ref`. External hrefs and `newTab` links always render a plain `<a>`. `newTa
   same offsets add no space.
 
 - The site name and the primary links share one flex container in a single grid cell. Long
-  labels wrap within that cell, so they cannot overlap each other or the site name, but a second
-  row can extend below the 3.5rem/4rem bar. Keep subdomain link labels short. At 1024px, four
+  labels wrap within that cell, so they cannot overlap each other or the site name, and the
+  header grows to hold the second row. Keep subdomain link labels short. At 1024px, four
   long labels wrap (`scripts/check-header-overlap.mjs` checks the layout at 1024 and 1280).
   The site name is at least 2.75rem (44px) high and wide, with its text centred. A long name
-  truncates at the end with an ellipsis, keeps a 0.75rem gap before the logo, and stays the
-  link's full accessible name. At 200% text on a 320px screen the 44px minimum (88px) is wider
-  than the header column, so the name touches the logo.
+  truncates at the end with an ellipsis, keeps a gap before the logo, and stays the link's full
+  accessible name. Below 1024px, when its column is 7.5rem or narrower (enlarged text, or a very
+  narrow screen), the name may wrap between words first; a single word wider than the column is
+  still truncated. At 200% text on a 320px screen the 44px minimum (88px) is wider than the
+  header column, so the name touches the logo.
+
+## Notches and the home indicator
+
+With `viewport-fit=cover` in the host's viewport meta, the header and footer backgrounds run to
+the screen edges and their contents stay clear of the notch areas and the home indicator. The
+open mobile panel does the same. Do not also pad `body` with `env(safe-area-inset-*)`: it frames
+dark sections with bars of the page background, and insets the footer twice. Inset the host's own
+content containers instead. On touch devices www also gives `body` the footer's colour, so the
+strip behind Safari's toolbar at the end of the page matches the footer, and paints its light page
+background on `#root`. It does so only while the footer is on screen: Safari can show the `body`
+colour for a moment before a loading page paints. Without `viewport-fit=cover` every inset is 0 and nothing changes.
 
 ## Footer
 
@@ -111,14 +129,22 @@ when they fit (320px with normal text, where the column gap shrinks to about 5px
 is enlarged they wrap onto more rows, centred, and stay inside the container. At 640px and
 wider they sit in a wrapping flex row.
 
+From 640px the copyright and legal links share a row. When they do not fit together (640-767px
+at normal text), the links move to their own row below, starting at the left.
+
+iOS Safari turns the street number of the registered office into a phone link. Every host adds
+`<meta name="format-detection" content="telephone=no">` (Next: `formatDetection: { telephone: false }`).
+`chrome.css` also keeps a detected link in the footer looking like text.
+
 ## Prerendered and no-JavaScript output
 
-- The prerendered header (`/` and `/donate`) is the same fixed header as the hydrated one: the
+- The prerendered header (on www: `/`, `/donate`, `/privacy`, `/terms` and `/charter`) is the same fixed header as the hydrated one: the
   menu button and the hidden mobile panel are included, so JavaScript users see no change at
-  hydration. Prerendered `<main>` elements offset their content by `--tf-header-height`. www's
-  `PageLayout` uses its own `--header-height` alias, defined in `src/index.css` as
-  `var(--tf-header-height)`. That alias is www-only and not part of the contract; hosts use
-  `--foundation-shell-height` or `--tf-header-height`.
+  hydration. Prerendered `<main>` elements offset their content by `--tf-header-height` until a
+  script measures the header, so a wrapped header covers the top of the content until then.
+  www's `PageLayout` uses its own `--header-height` alias, defined in `src/index.css` as
+  `var(--foundation-shell-height, var(--tf-header-height))`. That alias is www-only and not part
+  of the contract; hosts use `--foundation-shell-height` with the `--tf-header-height` fallback.
 - The link row is inside `<noscript>` in the header. Scripts never render it, so it appears only
   with JavaScript off. With JavaScript off, the noscript styles make the header static, hide the
   bar and panel, and set `--tf-header-height` to 0 so offsets add no space. The row holds the
@@ -133,6 +159,13 @@ wider they sit in a wrapping flex row.
 inside the mobile panel below 1024px. The first render and server output use the desktop group;
 after mount a `matchMedia("(min-width: 1024px)")` listener moves the node. Moving it remounts it,
 so keep its state outside the node.
+
+In the mobile panel, a click on a link among the extra actions closes the menu like a menu item,
+before the link's own handlers and router run, even if they call `preventDefault`. The menu stays
+open for buttons and `<summary>`, modified clicks, new-tab and `download` links, links with
+`role="button"`, and links to the current address without a hash (including `href="#"`; a
+trailing slash makes no difference). A link with `aria-current="page"` and no query or hash of
+its own also keeps the menu open when only the current address has a query.
 
 ## Mobile menu behaviour
 
@@ -152,10 +185,26 @@ so keep its state outside the node.
   (default `page-scroll-container`) when present, and makes `inertTargets` inert, restoring each
   element's prior `inert` state.
 - The offset is restored on close, unless the path changed while locked (Back/Forward). A mobile
-  link that changes the route skips the restore, so async routers (Next App Router) do not jump.
+  link closes the menu and restores the offset synchronously, before the host router or the
+  browser leaves the page, so Back returns to where the reader was. This holds only if
+  `LinkComponent` calls `onClick` before it navigates (React Router, Next and Docusaurus links do).
+  If the router has changed the pathname by the next frame, the page then goes to the top before
+  the old offset is drawn: iOS Safari could report that offset back after the host's own scroll
+  and leave a short new page at its end.
+- The host opens a new route at the top, as it must for desktop links. A Next host that sets
+  `scroll-behavior: smooth` on `<html>` also adds `data-scroll-behavior="smooth"` to that tag, or
+  the new page visibly scrolls up from the restored offset.
+- Not handled, and Back then returns to the top: browser Back or Forward while the menu is open,
+  and a navigation that a script starts while it is open without a link being clicked (for
+  example choosing a result in `docusaurus-search-local`, which calls `history.push`).
+- Also not handled: Next's App Router usually changes the address after the next frame, so the page
+  does not go to the top early there. Measured on iOS 27.3, real Next pages always opened at the
+  top, but a page that gets much shorter within about 50ms of opening could still end at its end.
 - The menu closes on route change and when the viewport crosses to desktop, moving focus to the
   active desktop link (or the logo).
-- The mobile panel is `inert` while closed, and its links carry `tabIndex=-1`.
+- The mobile panel is `inert` while closed, and its links carry `tabIndex=-1`. It is also
+  `visibility: hidden` once it has faded out, and visible from the first frame of opening so
+  focus can move into it.
 
 ## Assets
 
@@ -204,6 +253,42 @@ different asset strategy, which this contract does not provide.
 10. **Verify.** Run `npm run check:design` in the host.
 
 ## Changelog
+
+- **2.0.10**
+  - Mobile menu: Back returns to the reader's place after following a menu link (it returned to
+    the top), including links among `extraActions` (see Extra actions). Cmd/Ctrl-clicking a menu
+    link no longer jumps the page to the top. Hosts must
+    scroll new routes to the top themselves; Next hosts with smooth scrolling add
+    `data-scroll-behavior="smooth"` to `<html>`.
+  - Mobile menu: a page opened from the menu no longer jumps down shortly after opening on iOS
+    Safari, which could report the old offset back after the scroll to the top. The frame after a
+    menu link changes the address, if the page has not moved, the header scrolls it to the top.
+  - Footer: an iOS-detected data link (the street number) keeps the footer's text colour and no
+    underline. Hosts also add the `format-detection` meta (see Footer).
+  - Header: the gap between two action buttons is 0.5rem on desktop (was 0.25rem below 1280px)
+    and 0.75rem in the mobile panel (was 0.25rem).
+  - Site name: below 1024px it may wrap between words when its column is 7.5rem or narrower,
+    instead of being cut.
+  - Footer: at 640-767px the legal links get their own row instead of wrapping beside the
+    copyright.
+
+- **2.0.9**
+  - Mobile panel: `visibility: hidden` while closed. iOS Safari could paint a light bar behind
+    its toolbar from the closed, transparent panel.
+  - Landscape phones: the header, footer and mobile panel keep their contents out of the notch
+    areas, and the footer clears the home indicator. Hosts with `viewport-fit=cover` must drop any
+    safe-area padding on `body`. Layout is unchanged where the insets are 0.
+
+- **2.0.8**
+  - Header: at 1024px and wider, wrapped rows no longer spill below the bar. The header grows to
+    hold them (it was a fixed 3.5rem/4rem), and the side gutters stop growing at 24px. At the
+    default 16px text size, layout is unchanged while the content fits one row. Hosts must
+    offset content by `--foundation-shell-height`, not `--tf-header-height` alone.
+
+- **2.0.7**
+  - Scroll lock: overlapping locks are refcounted, so body styles restore only
+    when the last lock releases. An invalid inert selector no longer leaks
+    the lock.
 
 - **2.0.6**
   - Scroll lock: closing the menu restores the scroll offset instantly, so a host

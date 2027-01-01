@@ -263,6 +263,10 @@ Body
     assert.match(overview, /\/agents\/playbook\/frame/);
     assert.match(overview, /\/agents\/request-for-microproducts/);
     assert.match(overview, /### Playbook/);
+    // An indented or unseparated heading renders inside the previous list item.
+    for (const [heading] of overview.matchAll(/.*\n.*###.*/g)) {
+      assert.match(heading, /^\n### /);
+    }
     const customOverview = renderAgentMirrorOverview([
       {
         id: 'root',

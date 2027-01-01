@@ -593,3 +593,331 @@ test('only local navigation is rendered and offsets track the actual header heig
     }
   }
 });
+
+test.describe('touch screens', () => {
+  test.use({ hasTouch: true });
+  test.beforeEach(({ browserName }) => test.skip(browserName === 'firefox', 'Firefox does not emulate a coarse pointer'));
+
+  test('menu search keeps its size, icons and clear button', async ({ page }) => {
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/docs/request-for-microproducts');
+      await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+      // The plugin turns the textbox into a combobox once its index loads.
+      const search = page.locator('.build-search input');
+      const container = page.locator('.build-search .navbar__search');
+      const fullWidth = (await container.boundingBox())!.width;
+      expect((await search.boundingBox())!.width).toBeCloseTo(fullWidth, 0);
+      expect(await search.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+      await search.click();
+      await search.pressSequentially('data');
+      await expect(page.getByRole('option').first()).toBeVisible();
+      const input = (await search.boundingBox())!;
+      expect(input.width).toBeCloseTo(fullWidth, 0);
+      const clear = container.locator(':scope > button');
+      for (const icon of [container.locator(':scope > svg'), clear]) {
+        const box = (await icon.boundingBox())!;
+        expect(Math.abs(box.y + box.height / 2 - (input.y + input.height / 2))).toBeLessThanOrEqual(1);
+      }
+      const target = (await clear.boundingBox())!;
+      expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+      await clear.click();
+      await expect(search).toHaveValue('');
+      expect((await search.boundingBox())!.width).toBeCloseTo(fullWidth, 0);
+    }
+  });
+
+  test('copy is visible and docs navigation has 44px nested targets', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/docs/playbook/frame/modern-data-stack');
+    await expect(page.getByRole('button', { name: 'Copy code to clipboard' }).first()).toHaveCSS('opacity', '1');
+    for (const path of ['/docs/playbook/frame/modern-data-stack', '/docs/playbook/frame/data-licensing']) {
+      await page.goto(path);
+      for (const block of await page.locator('.theme-code-block').all()) {
+        const buttons = (await block.locator('div:has(> button)').boundingBox())!;
+        expect(buttons.y + buttons.height, path).toBeLessThanOrEqual((await block.locator('.token-line').first().boundingBox())!.y);
+      }
+    }
+    await page.goto('/docs/playbook/frame/modern-data-stack');
+    for (const selector of ['.theme-doc-toc-mobile > button', '.breadcrumbs__link']) {
+      expect((await page.locator(selector).first().boundingBox())!.height, selector).toBeGreaterThanOrEqual(44);
+    }
+    await page.locator('.theme-doc-toc-mobile > button').click();
+    expect((await page.locator('.theme-doc-toc-mobile .table-of-contents__link').first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const links = page.locator('.build-pages .menu__link:visible');
+    for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const parent = await page.locator('.build-pages .menu__list .menu__list').first().evaluate((list) => parseFloat(getComputedStyle(list).paddingLeft));
+    expect(parent).toBeGreaterThan(0);
+    await page.goto('/docs/playbook/frame/data-licensing');
+    const middles = await page.locator('.breadcrumbs__link').evaluateAll((links) => links.map((link) => {
+      const content = link.querySelector('svg') ?? link;
+      const box = content.getBoundingClientRect();
+      return box.y + box.height / 2;
+    }));
+    // The icon carries the theme's own 1px nudge.
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(1.5);
+  });
+});
+
+test('search does not take focus back when its index finishes loading', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/search-index*.json*', async (route) => { await held; await route.continue(); });
+  await page.goto('/docs/request-for-microproducts');
+  const search = page.locator('.build-search input');
+  const elsewhere = page.locator('.theme-doc-sidebar-menu a[href]').first();
+  await search.click();
+  await elsewhere.focus();
+  release();
+  await expect(page.locator('.build-search .navbar__search > span')).toHaveCount(1);
+  await expect(elsewhere).toBeFocused();
+  // The plugin picks Cmd or Ctrl from the browser's platform, not the test host's.
+  const mac = await page.evaluate(() => {
+    const data = (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData;
+    return /mac/i.test(data?.platform || navigator.userAgent);
+  });
+  await page.keyboard.press(mac ? 'Meta+k' : 'Control+k');
+  await expect(search).toBeFocused();
+});
+
+// Assistive technology can move focus with no key or pointer event, as input.focus() does here.
+for (const outcome of ['pending', 'failed']) {
+  test(`a scripted return to search stays while its index is ${outcome}`, async ({ page }) => {
+    let requested = false;
+    await page.route('**/search-index*.json*', (route) => {
+      requested = true;
+      return outcome === 'failed' ? route.abort() : undefined;
+    });
+    await page.goto('/docs/request-for-microproducts');
+    const search = page.locator('.build-search input');
+    const elsewhere = page.locator('.theme-doc-sidebar-menu a[href]').first();
+    await search.focus();
+    await expect.poll(() => requested).toBe(true);
+    for (let visit = 0; visit < 2; visit++) {
+      await elsewhere.focus();
+      await search.focus();
+      await expect(search).toBeFocused();
+    }
+  });
+}
+
+test('search keeps focus when its index finishes loading under the user', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/search-index*.json*', async (route) => { await held; await route.continue(); });
+  await page.goto('/docs/request-for-microproducts');
+  const search = page.locator('.build-search input');
+  await search.focus();
+  await page.locator('.theme-doc-sidebar-menu a[href]').first().focus();
+  await search.focus();
+  release();
+  await expect(page.locator('.build-search .navbar__search > span')).toHaveCount(1);
+  await expect(search).toBeFocused();
+});
+
+test('docs navigation follows the width when no resize event arrives', async ({ page }) => {
+  // Safari page zoom can change the layout width while innerWidth still reports the old one,
+  // and may send no resize event.
+  await page.addInitScript(() => {
+    window.addEventListener('resize', (event) => { if (event.isTrusted) event.stopImmediatePropagation(); }, true);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => 900 });
+  });
+  await page.setViewportSize({ width: 1158, height: 750 });
+  await page.goto('/docs/request-for-microproducts');
+  await expect(page.locator('.theme-doc-sidebar-container .theme-doc-sidebar-menu')).toBeVisible();
+  await page.setViewportSize({ width: 900, height: 750 });
+  await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pages', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1158, height: 750 });
+  await expect(page.locator('.theme-doc-sidebar-container .theme-doc-sidebar-menu')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pages', exact: true })).toBeHidden();
+  await expect(page.locator('.theme-doc-toc-desktop')).toBeVisible();
+});
+
+test('tables keep both columns, scroll by keyboard, and hint only when they overflow', async ({ page }) => {
+  const table = page.locator('.theme-doc-markdown table').first();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/playbook/frame/data-licensing');
+  const licences = page.locator('.theme-doc-markdown table', { hasText: 'Practical meaning' });
+  await expect(licences).toHaveAttribute('data-scrollable', 'false');
+  await expect(licences).not.toHaveAttribute('tabindex');
+
+  await page.goto('/showcase');
+  const hint = page.locator('.showcase-scroll-hint');
+  await expect(table).toHaveAttribute('tabindex', '0');
+  await expect(hint).toBeVisible();
+  await table.focus();
+  // WebKit can drop the first press while it settles focus.
+  await expect.poll(async () => {
+    await page.keyboard.press('ArrowRight');
+    return table.evaluate((el) => el.scrollLeft);
+  }).toBeGreaterThan(0);
+  // Column widths must not depend on the <html> class that drops for a frame at hydration.
+  const widths = () => table.locator('th').evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().width));
+  const before = await widths();
+  await page.evaluate(() => { document.documentElement.className = ''; });
+  expect(await widths()).toEqual(before);
+
+  await page.setViewportSize({ width: 756, height: 900 });
+  await expect(table).toHaveAttribute('data-scrollable', 'false');
+  await expect(hint).toBeHidden();
+});
+
+test('large text fits author pages and scales the home title', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/authors/mohammad-ashkani');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveCSS('font-size', '36px');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  await expect(page.locator('h1')).toHaveCSS('font-size', '72px');
+});
+
+test('a larger browser default text size takes effect without clipping', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'The default font size is set through the Chrome DevTools Protocol');
+  const session = await page.context().newCDPSession(page);
+  await session.send('Page.enable');
+  await session.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+  await expect(page.locator('h1')).toHaveCSS('font-size', '144px');
+  // Result rows and contents links grow with the text instead of clipping it.
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto('/docs/request-for-microproducts');
+  for (const link of await page.locator('.table-of-contents__link').all()) {
+    expect(await link.evaluate((el) => el.getBoundingClientRect().right <= el.parentElement!.getBoundingClientRect().right + 1)).toBe(true);
+  }
+  await page.locator('.build-search input').fill('data');
+  const option = page.getByRole('option').first();
+  await expect(option).toBeVisible();
+  expect(await option.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+});
+
+for (const width of [320, 390, 768, 1024, 1280]) {
+  test(`page families fit a larger browser default text size at ${width}px`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'The default font size is set through the Chrome DevTools Protocol');
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of families) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+      await expect(page.locator('h1')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+    }
+  });
+}
+
+test('every page preloads its fonts and opts out of phone-number links', async ({ page }) => {
+  for (const path of ['/', '/search', '/404']) {
+    const requested: string[] = [];
+    page.on('request', (request) => { if (request.resourceType() === 'font') requested.push(new URL(request.url()).pathname); });
+    await page.goto(path);
+    await expect(page.locator('meta[name="format-detection"]')).toHaveAttribute('content', 'telephone=no');
+    const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+    expect(preloads).toHaveLength(4);
+    // A preload that did not match its @font-face URL would download twice.
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    for (const url of requested.filter((url) => /latin-[4-7]00/.test(url))) expect(preloads).toContain(url);
+    page.removeAllListeners('request');
+  }
+});
+
+test('one Back press returns from a page opened in the menu Pages list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/request-for-microproducts');
+  const panel = page.locator('#mobile-navigation');
+  const openPages = async () => {
+    await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+    const pages = page.getByRole('button', { name: 'Pages', exact: true });
+    if (await pages.getAttribute('aria-expanded') === 'false') await pages.click();
+  };
+  const frame = /\/docs\/playbook\/frame\/?$/;
+  const start = /\/docs\/request-for-microproducts\/?$/;
+
+  // A category link.
+  await openPages();
+  await panel.locator('a[href="/docs/playbook/frame"]').first().click();
+  await expect(page).toHaveURL(frame);
+  await expect(page.locator('h1')).toHaveText('Frame');
+  await page.goBack();
+  await expect(page).toHaveURL(start);
+  // The URL changes before the page does, and the page change closes the menu.
+  await expect(page.locator('h1')).not.toHaveText('Frame');
+
+  // The current page, then a plain doc link, in the same visit.
+  await openPages();
+  await panel.locator('a[href="/docs/request-for-microproducts"]').first().click();
+  if (await panel.getAttribute('data-open') === 'true') await page.keyboard.press('Escape');
+  await openPages();
+  await panel.locator('a[href="/docs/authors"]').first().click();
+  await expect(page).toHaveURL(/\/docs\/authors\/?$/);
+  await page.goBack();
+  await expect(page).toHaveURL(start);
+});
+
+// Suggestions are not links, so the menu has to be closed before the plugin navigates.
+for (const how of ['tapped', 'entered', 'tabbed', 'entered with nothing selected']) {
+  test(`a menu search result ${how} opens in the right place, and Back returns`, async ({ page }) => {
+    await page.setViewportSize({ width: 744, height: 900 });
+    await page.goto('/docs/playbook/frame/modern-data-stack');
+    await expect(page.locator('h1')).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }));
+    await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+    const search = page.locator('.build-search input');
+    await search.fill('Licenses You Will');
+    const result = page.getByRole('option').filter({ hasText: 'Licenses You Will Actually Encounter' }).first();
+    await expect(result).toBeVisible();
+    if (how === 'tapped') {
+      await result.click();
+    } else if (how === 'entered with nothing selected') {
+      // Up from the auto-selected first result leaves none selected; Enter still opens the top one,
+      // which is the page itself.
+      await expect(page.getByRole('option').first()).toContainText("A Builder's Guide to Data Licensing");
+      await search.press('ArrowUp');
+      await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(0);
+      await search.press('Enter');
+    } else {
+      while (await result.getAttribute('aria-selected') !== 'true') await search.press('ArrowDown');
+      await search.press(how === 'tabbed' ? 'Tab' : 'Enter');
+    }
+    const toPage = how === 'entered with nothing selected';
+    await expect(page).toHaveURL(toPage ? /data-licensing\/?$/ : /data-licensing\/?#licenses-you-will-actually-encounter$/);
+    await expect(page.locator('#mobile-navigation')).toHaveAttribute('data-open', 'false');
+    const headingOffset = () => page.evaluate(() => {
+      const heading = document.getElementById('licenses-you-will-actually-encounter')!;
+      return Math.round(heading.getBoundingClientRect().top - document.querySelector('header.foundation-header')!.getBoundingClientRect().bottom);
+    });
+    // Settled under the header (or at the top of the page), and still there a moment later.
+    await page.waitForTimeout(500);
+    if (toPage) {
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    } else {
+      expect(await headingOffset()).toBeGreaterThanOrEqual(-1);
+      expect(await headingOffset()).toBeLessThan(100);
+    }
+    await page.goBack();
+    await expect(page).toHaveURL(/modern-data-stack\/?$/);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(700);
+  });
+}
+
+test('Shift+Tab from open menu search results moves back without closing the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 744, height: 900 });
+  await page.goto('/docs/playbook/frame/modern-data-stack');
+  await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+  const search = page.locator('.build-search input');
+  await search.fill('Licenses You Will');
+  await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(1);
+  await search.press('Shift+Tab');
+  const panel = page.locator('#mobile-navigation');
+  await expect(panel.getByRole('link', { name: 'Showcase', exact: true })).toBeFocused();
+  await expect(panel).toHaveAttribute('data-open', 'true');
+  await expect(page).toHaveURL(/modern-data-stack\/?$/);
+});

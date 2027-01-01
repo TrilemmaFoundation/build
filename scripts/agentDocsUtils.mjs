@@ -204,7 +204,11 @@ function appendOverviewNode(lines, node, depth, excludedDocIds, documentTitles) 
 
   if (node.children?.length) {
     if (!node.docId) {
-      lines.push(`${'  '.repeat(depth)}### ${title}`);
+      // Unindented after a blank line, so the heading is not part of the previous list item.
+      if (lines.at(-1) !== '') {
+        lines.push('');
+      }
+      lines.push(`### ${title}`);
       lines.push('');
       lines.push(node.description);
       lines.push('');

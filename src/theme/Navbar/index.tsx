@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
-import { useNavbarSecondaryMenu } from '@docusaurus/theme-common/internal';
+import { useNavbarMobileSidebar, useNavbarSecondaryMenu } from '@docusaurus/theme-common/internal';
 import SearchBar from '@theme/SearchBar';
 import { FoundationHeader, type FoundationHeaderItem } from '../../design/FoundationHeader';
 import type { FoundationLinkProps } from '../../design/FoundationLink';
@@ -38,16 +38,76 @@ function HeaderLink({ href, onClick, ...props }: FoundationLinkProps) {
   );
 }
 
+// The search plugin refocuses its input when the first index load ends, even if the user has
+// moved on. It adds its wrapper span and calls focus() in one synchronous run, so a focus that
+// arrives before the span exists is the user's own, and one that arrives with it, after focus
+// left, is the plugin's.
+function useStaleRefocusGuard(ref: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const root = ref.current;
+    const container = root?.querySelector('.navbar__search');
+    if (!root || !container) return undefined;
+    const ours = (target: EventTarget | null): target is HTMLInputElement =>
+      target instanceof HTMLInputElement && root.contains(target);
+    const loaded = () => container.querySelector(':scope > span') !== null;
+    let stale = false;
+    const onFocusOut = (event: FocusEvent) => {
+      // A window switch keeps the input as the active element, so it does not count.
+      if (ours(event.target) && !loaded() && document.activeElement !== event.target) stale = true;
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!ours(event.target)) return;
+      const pluginRefocus = stale && loaded();
+      stale = false;
+      if (!pluginRefocus) return;
+      if (event.relatedTarget instanceof HTMLElement) event.relatedTarget.focus({ preventScroll: true });
+      else event.target.blur();
+    };
+    // Runs after the plugin's synchronous focus() call. If that did nothing (the menu had
+    // closed), forget the earlier departure so a later focus is not undone.
+    const observer = new MutationObserver(() => {
+      if (loaded() && !ours(document.activeElement)) stale = false;
+    });
+    observer.observe(container, { childList: true });
+    window.addEventListener('focusout', onFocusOut);
+    window.addEventListener('focusin', onFocusIn);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('focusout', onFocusOut);
+      window.removeEventListener('focusin', onFocusIn);
+    };
+  }, [ref]);
+}
+
 function HeaderSearch() {
+  const ref = useRef<HTMLDivElement>(null);
+  useStaleRefocusGuard(ref);
+  // Search results are not links, so the shared menu does not know they leave the page. Click a
+  // hidden one first: the menu then closes, and unlocks scrolling, before the plugin navigates.
+  const leaving = useRef<HTMLAnchorElement>(null);
   return (
     <div
+      ref={ref}
       className="build-search"
+      // Pressing the clear button must not blur the input: the blur closes the results and
+      // moves or hides the button before the click lands.
+      onMouseDownCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest('.navbar__search > button')) event.preventDefault();
+      }}
+      onClickCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest('[role="option"]')) leaving.current?.click();
+      }}
       // Capture runs before the plugin closes its results, so an Escape that closes
       // them does not also close the shared menu.
       onKeyDownCapture={(event) => {
-        if (event.key === 'Escape' && event.target instanceof HTMLInputElement && event.target.getAttribute('aria-expanded') === 'true') {
-          event.preventDefault();
-        }
+        if (!(event.target instanceof HTMLInputElement) || event.target.getAttribute('aria-expanded') !== 'true') return;
+        if (event.key === 'Escape') event.preventDefault();
+        // The plugin also opens a result from the keyboard: on Enter the selected one, or else the
+        // top one; on an unmodified Tab only the selected one.
+        const opens = event.key === 'Enter' ? '[role="option"]'
+          : event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey ? '[role="option"][aria-selected="true"]'
+          : null;
+        if (opens && event.currentTarget.querySelector(opens)) leaving.current?.click();
       }}
       onKeyDown={event => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -65,6 +125,7 @@ function HeaderSearch() {
       }}
     >
       <SearchBar />
+      <a ref={leaving} href="#search-result" hidden onClick={(event) => event.preventDefault()} />
     </div>
   );
 }
@@ -103,6 +164,13 @@ const extraActions = (
 
 export default function Navbar() {
   const { pathname } = useLocation();
+
+  // Docusaurus's sidebar links toggle its mobile sidebar, which this site never shows. While it
+  // counts as open, Docusaurus swallows the next Back press, so close it again at once.
+  const { shown, toggle } = useNavbarMobileSidebar();
+  useEffect(() => {
+    if (shown) toggle();
+  }, [shown, toggle]);
 
   // A mobile menu link or Pages link starts a route change; the new page's <main> takes focus.
   // Docusaurus can keep the old page mounted while the next one loads, and the menu's inert lock

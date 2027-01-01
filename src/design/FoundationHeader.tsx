@@ -1,8 +1,7 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 import {
   FoundationAnchor,
   type FoundationLinkComponent,
-  isInternalHref,
 } from "./FoundationLink";
 import { useFoundationMenu } from "./useFoundationMenu";
 
@@ -67,16 +66,53 @@ function isItemActive(item: FoundationHeaderItem, pathname: string): boolean {
   return activePaths.some((path) => matchesPath(pathname, path));
 }
 
-/** True when following the item leaves the current route (same-page hash or query links do not). */
-function changesRoute(
-  item: FoundationHeaderItem,
-  currentPath: string,
-): boolean {
-  if (item.newTab || !isInternalHref(item.href)) {
+function withoutTrailingSlash(pathname: string): string {
+  return pathname.replace(/(.)\/$/, "$1");
+}
+
+/**
+ * True when a click inside the extra actions is about to leave this spot in this tab. Their
+ * links are the host's, so they are recognised as they are clicked.
+ */
+function followsLink(event: MouseEvent<HTMLElement>): boolean {
+  const { button, metaKey, ctrlKey, shiftKey, altKey, target } = event;
+  if (event.defaultPrevented || button !== 0) {
     return false;
   }
-  const path = item.href.split(/[?#]/)[0];
-  return path !== "" && path !== currentPath;
+  if (
+    metaKey ||
+    ctrlKey ||
+    shiftKey ||
+    altKey ||
+    !(target instanceof Element)
+  ) {
+    return false;
+  }
+  const link = target.closest("a[href]");
+  if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download")) {
+    return false;
+  }
+  if (
+    link.getAttribute("role") === "button" ||
+    (link.target !== "" && link.target !== "_self")
+  ) {
+    return false;
+  }
+  // A link to this very page goes nowhere; collapsible lists use one, or "#", as a toggle.
+  const here = window.location;
+  if (
+    link.hash !== "" ||
+    link.origin !== here.origin ||
+    withoutTrailingSlash(link.pathname) !== withoutTrailingSlash(here.pathname)
+  ) {
+    return true;
+  }
+  // A link the host marks as the current page also stays when only the address carries a
+  // query (a tracking tag). The mark alone is not enough: a parent section may carry it.
+  if (link.getAttribute("aria-current") === "page" && link.search === "") {
+    return false;
+  }
+  return link.search !== here.search;
 }
 
 export function FoundationHeader({
@@ -286,12 +322,7 @@ export function FoundationHeader({
                   href={item.href}
                   newTab={item.newTab}
                   LinkComponent={LinkComponent}
-                  onClick={() =>
-                    handleNavigate(
-                      item.newTab === true,
-                      changesRoute(item, currentPath),
-                    )
-                  }
+                  onClick={() => handleNavigate(item.newTab === true)}
                   className={
                     isCta
                       ? `foundation-focus foundation-cta foundation-cta--${item.variant}`
@@ -306,7 +337,17 @@ export function FoundationHeader({
             })}
           </div>
           {extraSlot === "mobile" && extraActions ? (
-            <div className="foundation-mobile-extras">{extraActions}</div>
+            // Capture: the menu must be closed before a link's own handler or router runs.
+            <div
+              className="foundation-mobile-extras"
+              onClickCapture={(event) => {
+                if (followsLink(event)) {
+                  handleNavigate(false);
+                }
+              }}
+            >
+              {extraActions}
+            </div>
           ) : null}
         </nav>
       </div>
