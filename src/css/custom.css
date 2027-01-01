@@ -19,7 +19,7 @@
   --ifm-color-primary-contrast-background: var(--tf-ghost-white);
   --ifm-color-primary-contrast-foreground: var(--tf-primary-navy);
   --ifm-font-family-base: Roboto, system-ui, sans-serif;
-  --ifm-font-size-base: 16px;
+  --ifm-font-size-base: 100%;
   --ifm-line-height-base: 1.625;
   --ifm-font-color-base: var(--tf-ink-black);
   --ifm-font-color-secondary: var(--tf-primary-navy);
@@ -60,6 +60,7 @@
   --search-local-modal-shadow: 0 18px 48px rgba(10,10,20,.18);
   --search-local-hit-background: var(--tf-ghost-white);
   --search-local-hit-shadow: none;
+  --search-local-hit-height: 3.5rem;
   --search-local-hit-color: var(--tf-ink-black);
   --search-local-hit-active-color: var(--tf-ghost-white);
   --search-local-highlight-color: var(--tf-azure-bold);
@@ -71,19 +72,31 @@ body, .main-wrapper { background: var(--tf-ghost-white); color: var(--tf-ink-bla
 /* Infima sizes .navbar to --ifm-navbar-height; the wrapper only holds the shared header's place. */
 .navbar { padding: 0; background: transparent; box-shadow: none; }
 h1,h2,h3,h4 { letter-spacing: -.025em; }
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--tf-azure-bold); outline-offset: 2px; }
+a:focus-visible, table:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--tf-azure-bold); outline-offset: 2px; }
 /* Keep hidden tab cues inside the link's scrolling container. */
 .theme-doc-markdown a:has(> .foundation-sr-only) { position: relative; }
 .build-search { min-width: 0; }
 .build-search .navbar__search { width: 100%; margin: 0; padding: 0; }
-.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; font-size: 14px; }
+.build-search input, .build-search .navbar__search-input:not(:focus) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; font-size: 0.875rem; }
+/* iOS zooms the page when a focused field is under 16px. */
+@media (max-width:1023px), (pointer: coarse) { .build-search input, .build-search .navbar__search-input:not(:focus) { font-size: max(16px, 1rem); } }
+/* The plugin wraps the input and results in an inline-block span with inline styles. */
+.build-search .navbar__search > span { display: block !important; }
+/* Keep the icons centred on the input when results below it make the container taller. */
+.build-search .navbar__search > :is(svg, button) { top: max(22px, 1rem); }
+.build-search .navbar__search > div:has(> kbd) { height: max(44px, 2rem); }
+.build-search .navbar__search > button { right: 0; min-width: 44px; min-height: 44px; }
+.build-search .navbar__search:has(> button) input { padding-right: 44px; }
 .build-search [class*='dropdownMenu'] { max-height: calc(100dvh - var(--ifm-navbar-height) - 16px); overflow-y: auto; overscroll-behavior: contain; }
 /* In the menu panel the results flow below the input, so the panel scrolls them into view.
    The plugin sets inline positioning, hence !important. */
 @media (max-width:1023px) { .build-search [class*='dropdownMenu'] { position: static !important; width: 100% !important; margin-top: 8px; } }
 .build-pages { margin-top: 16px; }
-.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: 10px; background: transparent; font: 500 16px/1.5 Roboto, system-ui, sans-serif; color: var(--tf-ink-black); cursor: pointer; }
+.build-pages-toggle { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 12px 16px; border: 0; border-radius: 10px; background: transparent; font: 500 1rem/1.5 Roboto, system-ui, sans-serif; color: var(--tf-ink-black); cursor: pointer; }
 .build-pages .menu__list { list-style: none; margin: 0; padding: 0; }
+.build-pages .menu__list .menu__list { padding-left: var(--ifm-menu-link-padding-horizontal); }
+/* The sidebar covers these widths, even if the docs theme has not noticed a page zoom yet. */
+@media (min-width:1024px) { .build-pages { display: none; } }
 @media (min-width:1024px) { .build-search { width: 12.5rem; } }
 .build-search mark,
 [class*='searchResultItem'] mark {
@@ -104,21 +117,30 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
 .theme-doc-markdown table { display: block; width: 100%; overflow-x: auto; }
 .theme-doc-markdown table :is(th,td) { overflow-wrap: break-word; }
 .theme-doc-markdown table :is(th,td):first-child, .theme-doc-markdown table code { white-space: nowrap; }
-.docs-doc-id-microproducts .theme-doc-markdown table :is(th,td):nth-child(1) { min-width: 8rem; }
-.docs-doc-id-microproducts .theme-doc-markdown table :is(th,td):nth-child(2) { min-width: 12rem; }
-.docs-doc-id-microproducts .theme-doc-markdown table :is(th,td):nth-child(3) { min-width: 9rem; white-space: nowrap; }
-.docs-doc-id-microproducts .theme-doc-markdown table :is(th,td):nth-child(4) { min-width: 8rem; }
-.docs-doc-id-microproducts .theme-doc-markdown table td a { display: inline-flex; align-items: center; min-height: 44px; }
-.docs-doc-id-microproducts .theme-doc-markdown table td:nth-child(4) a { display: flex; width: fit-content; white-space: nowrap; }
-.showcase-scroll-hint { display: none; }
-@media (max-width:767px) { .showcase-scroll-hint { display: block; font-size: 14px; color: var(--tf-primary-navy); } }
+/* Long first-column text wraps on phones; linked names stay whole. */
+@media (max-width:767px) {
+  .theme-doc-markdown table :is(th,td):first-child { white-space: normal; }
+  .theme-doc-markdown table :is(th,td):first-child a { white-space: nowrap; }
+}
+.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(1) { min-width: 8rem; }
+.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(2) { min-width: 12rem; }
+.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(3) { min-width: 9rem; white-space: nowrap; }
+.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(4) { min-width: 8rem; }
+.theme-doc-markdown .showcase-scroll-hint + table td a { display: inline-flex; align-items: center; min-height: 44px; }
+.theme-doc-markdown .showcase-scroll-hint + table td:nth-child(4) a { display: flex; width: fit-content; white-space: nowrap; }
+.main-wrapper input[type='search'] { font-size: 1rem; }
+.showcase-scroll-hint { display: none; font-size: 0.875rem; color: var(--tf-primary-navy); }
+/* Estimate until the table is measured; data-scrollable then decides. */
+@media (max-width:755px) { .showcase-scroll-hint { display: block; } }
+.showcase-scroll-hint:has(+ table[data-scrollable='true']) { display: block; }
+.showcase-scroll-hint:has(+ table[data-scrollable='false']) { display: none; }
 .theme-doc-markdown :is(pre, code) { font-family: var(--ifm-font-family-monospace); }
 .theme-doc-markdown pre { max-width: 100%; overflow-x: auto; }
 .theme-doc-markdown :is(img,svg) { max-width: 100%; }
 .theme-doc-markdown blockquote a { text-decoration: underline; }
 .theme-doc-breadcrumbs { margin-bottom: 24px; }
-.table-of-contents { font-size: 14px; }
-.table-of-contents__link { display: inline-block; padding-block: 4px; }
+.table-of-contents { font-size: 0.875rem; }
+.table-of-contents__link { display: inline-block; max-width: 100%; padding-block: 4px; }
 .pagination-nav__link { border-radius: 16px; border-color: var(--tf-soft-periwinkle); padding: 20px; }
 .pagination-nav__link:hover { border-color: var(--tf-azure-bold); background: var(--ifm-code-background); }
 .theme-admonition { border-radius: 16px; color: var(--tf-ink-black); }
@@ -127,18 +149,35 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
 .button.button--primary:hover, .bt-hero-button--primary:hover { background: var(--tf-azure-bold); color: var(--tf-ghost-white); text-decoration: none; }
 .button.button--secondary, .bt-hero-button--agents { background: var(--tf-peach-glow); color: var(--tf-primary-navy); }
 .button.button--secondary:hover, .bt-hero-button--agents:hover { background: var(--tf-digital-amber); color: var(--tf-primary-navy); text-decoration: none; }
-.bt-shell { min-height: calc(100dvh - var(--ifm-navbar-height)); display: grid; align-items: center; background: var(--tf-primary-navy); color: var(--tf-ghost-white); }
+.bt-shell { min-height: calc(100svh - var(--ifm-navbar-height)); display: grid; align-items: center; background: var(--tf-primary-navy); color: var(--tf-ghost-white); }
 .bt-page { max-width: 80rem; width: 100%; margin: auto; padding: 80px 16px; }
-.bt-shell h1 { color: var(--tf-ghost-white); font-size: 36px; font-weight: 700; line-height: 1.04; }
+.bt-shell h1 { color: var(--tf-ghost-white); font-size: 2.25rem; font-weight: 700; line-height: 1.04; }
 .bt-shell p { color: var(--tf-ghost-white); }
 .bt-shell a:focus-visible { outline-color: var(--tf-digital-amber); }
 .bt-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 12px; }
-.bt-hero-button { min-height: 52px; padding: 12px 24px; font-size: 20px; }
-@media (min-width:640px) { .bt-page { padding: 96px 24px; } .bt-shell h1 { font-size: 60px; } .bt-hero-button { font-size: 24px; } }
-@media (min-width:1024px) { .bt-page { padding:112px 32px; } .bt-shell h1 { font-size:72px; } }
+.bt-hero-button { min-height: 52px; padding: 12px 24px; font-size: 1.25rem; }
+@media (min-width:640px) { .bt-page { padding: 96px 24px; } .bt-shell h1 { font-size: 3.75rem; } .bt-hero-button { font-size: 1.5rem; } }
+@media (min-width:1024px) { .bt-page { padding:112px 32px; } .bt-shell h1 { font-size:4.5rem; } }
 @media (prefers-reduced-motion: no-preference) { .button:hover, .bt-hero-button:hover { transform: translateY(-2px); box-shadow: 0 6px 8px rgba(10,10,20,.85); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 .theme-code-block button { min-width: 44px; min-height: 44px; }
-.theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; background: var(--tf-ghost-white); color: var(--tf-primary-navy); font: 700 14px/1.5 Roboto, sans-serif; }
+.theme-code-block .code-copy-button { padding: 8px 12px; border: 1px solid var(--tf-azure-bold); border-radius: 10px; background: var(--tf-ghost-white); color: var(--tf-primary-navy); font: 700 0.875rem/1.5 Roboto, sans-serif; }
 .theme-code-block .code-copy-button:hover { background: var(--tf-peach-glow); }
+
+/* Touch screens: show Copy without hover and give navigation 44px targets. */
+@media (hover: none) {
+  .theme-code-block button { opacity: 1 !important; }
+  /* Always-visible buttons need their own strip above the code (button height, then a 2px offset). */
+  .theme-code-block div:has(> button) { top: 2px; }
+  .theme-code-block pre code { padding-top: max(46px, calc(1.3125rem + 20px)); }
+}
+@media (pointer: coarse) {
+  .menu__link, .menu__caret, .breadcrumbs__link, .table-of-contents__link, .theme-doc-toc-mobile > button, a[rel~='tag'] { min-height: 44px; }
+  .menu__link { align-items: center; }
+  /* Keep the home icon and separators level with the text crumbs. */
+  .breadcrumbs__item { display: inline-flex; align-items: center; vertical-align: middle; }
+  .menu__caret { min-width: 44px; }
+  .breadcrumbs__link, a[rel~='tag'] { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
+  .table-of-contents__link { padding-block: 12px; }
+}

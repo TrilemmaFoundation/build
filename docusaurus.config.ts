@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type {Config, PluginConfig} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import type {PluginOptions as LocalSearchOptions} from '@easyops-cn/docusaurus-search-local';
@@ -79,6 +80,20 @@ const plugins: PluginConfig[] = [
     },
   ],
   authorPagesPlugin,
+  // Docs navigation must pick its layout the same way the CSS does (see the replacement hook).
+  () => ({
+    name: 'window-size-from-media-query',
+    configureWebpack: () => ({
+      resolve: {
+        alias: {
+          // The package does not export the file, so find it beside the entry point.
+          // Resolving it stops the build if an upgrade moves it.
+          [require.resolve(path.join(path.dirname(require.resolve('@docusaurus/theme-common')), 'hooks/useWindowSize.js'))]:
+            require.resolve('./src/client/useWindowSize.ts'),
+        },
+      },
+    }),
+  }),
 ];
 
 const config: Config = {
@@ -88,6 +103,14 @@ const config: Config = {
   favicon: 'img/favicon.ico',
 
   headTags: [
+    // Stops iOS Safari turning the footer's street address into a phone link.
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'format-detection',
+        content: 'telephone=no',
+      },
+    },
     {
       tagName: 'link',
       attributes: {
