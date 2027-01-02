@@ -5,7 +5,6 @@ Describe what you changed and why.
 ## Section
 
 - [ ] Playbook
-- [ ] Showcase
 - [ ] Contribute
 - [ ] Agents
 - [ ] Templates

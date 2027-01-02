@@ -93,7 +93,6 @@ describe('ARCHETYPE_SEARCH_IGNORE', () => {
       'docs/request-for-microproducts',
       'agents',
       'agents/human',
-      'showcase',
       'standards/folder-contract',
       'contribute',
       'archetypical',

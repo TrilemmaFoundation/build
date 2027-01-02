@@ -22,7 +22,6 @@ export function buildLlmsFullSources(root) {
     ['docs/agents/index.md', 'Agents hub', stripFrontmatterAndMdxForLlms],
     ['docs/archetypes/index.md', 'Archetypes overview', stripFrontmatterAndMdxForLlms],
     ['docs/contribute/how-to-contribute.md', 'Contribution workflow', stripFrontmatterAndMdxForLlms],
-    ['docs/showcase/microproducts.md', 'Showcase summaries', stripFrontmatterAndMdxForLlms],
     ['docs/standards/folder-contract.md', 'Standard folder contract', stripFrontmatterAndMdxForLlms],
     ['docs/standards/maturity-model.md', 'Maturity model', stripFrontmatterAndMdxForLlms],
     ['docs/standards/what-counts-as-good.md', 'What counts as a good microproduct', stripFrontmatterAndMdxForLlms],

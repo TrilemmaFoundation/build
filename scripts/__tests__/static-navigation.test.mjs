@@ -49,8 +49,11 @@ describe('static navigation regressions', () => {
     assert.match(readme, /package-lock\.json/);
   });
 
-  it('does not keep compatibility redirects', () => {
+  it('keeps no compatibility redirects beyond the removed Showcase pages', () => {
     const vercel = JSON.parse(fs.readFileSync(VERCEL_PATH, 'utf8'));
-    assert.equal(Object.hasOwn(vercel, 'redirects'), false);
+    assert.deepEqual(vercel.redirects, [
+      {source: '/showcase', destination: '/', permanent: true},
+      {source: '/showcase/:path(.*)', destination: '/', permanent: true},
+    ]);
   });
 });
