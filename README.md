@@ -38,6 +38,7 @@ npm run check
 
 This runs:
 
+- the vendored design contract check (`npm run check:design`)
 - TypeScript checking (`tsc --noEmit`)
 - spelling check (`cspell` on `docs/`, `product-templates/`, `templates/`)
 - full YAML frontmatter validation, including real `YYYY-MM-DD` review dates and mirror-specific rules for generated agent docs when present

@@ -37,7 +37,6 @@
   --ifm-menu-color-background-active: color-mix(in srgb, var(--tf-soft-periwinkle) 18%, transparent);
   --ifm-menu-color-background-hover: color-mix(in srgb, var(--tf-peach-glow) 45%, transparent);
   --ifm-breadcrumb-color-active: var(--tf-primary-navy);
-  --ifm-breadcrumb-background-active: var(--ifm-menu-color-background-active);
   --ifm-toc-link-color: var(--tf-primary-navy);
   --ifm-toc-border-color: var(--tf-soft-periwinkle);
   --ifm-card-background-color: var(--tf-ghost-white);

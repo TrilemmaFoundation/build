@@ -5,7 +5,7 @@
 - **Site framework**: Docusaurus 3 (`@docusaurus/core`, `@docusaurus/preset-classic`)
 - **UI**: React 19, TypeScript (`tsconfig.json` with `@site/*` path mapping)
 - **Styling**: Docusaurus classic theme + project CSS in [`src/css/custom.css`](src/css/custom.css) (no Tailwind in this repo)
-- **Quality**: `cspell`, `markdownlint-cli`, Node validation scripts (`scripts/*.mjs`), Jest + Testing Library + ts-jest
+- **Quality**: `cspell`, `markdownlint-cli`, Node validation scripts (`scripts/*.mjs`), Jest + Testing Library + babel-jest
 - **Hosting**: Static deploy (e.g. Vercel); see [`vercel.json`](vercel.json)
 
 ## Repository layout
@@ -43,9 +43,9 @@ The shared Foundation header and footer come from the vendored design contract i
 
 - **`npm run dev`** / **`npm start`** — Local Docusaurus dev server (`predev` clears dev caches, runs `generate-agent-docs.mjs`, and writes `static/llms-full.txt`)
 - **`npm run build`** — Runs `generate-agent-docs.mjs`, `generate-llms-full.mjs`, `docusaurus build`, then `validate-build-artifacts.mjs`
-- **`npm run check:validate`** — typecheck, spellcheck, frontmatter + registry + playbook-tree validation, markdown lint (no tests)
+- **`npm run check:validate`** — design contract check (`check:design`), typecheck, spellcheck, frontmatter + registry + playbook-tree validation, markdown lint (no tests)
 - **`npm run check:fast`** — `check:validate` plus tests (Husky pre-push)
-- **`npm run check`** — `check:fast` plus production build (includes link checks)
+- **`npm run check`** — `check:validate`, `test:coverage`, and production build (includes link checks)
 - **`npm run check:ci`** — `check:validate` plus production build (CI; tests run separately via `test:coverage`)
 - **`npm test`** — Jest plus Node `node --test` for all `scripts/__tests__/*.test.mjs`
 - **`npm run test:coverage`** — Jest with coverage thresholds (see [`jest.config.js`](jest.config.js)) plus Node tests above
@@ -75,6 +75,6 @@ The shared Foundation header and footer come from the vendored design contract i
 
 ### Do / don’t
 
-- **Do** run **`npm run check`** and **`npm run test:coverage`** before opening a PR. CI runs `check:ci` then `test:coverage` (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)); push already runs `check:fast`.
+- **Do** run **`npm run check`** (includes `test:coverage`) before opening a PR. CI runs `check:ci` then `test:coverage` (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)); push already runs `check:fast`.
 - **Do** keep changes to docs/plugins/registry in sync (broken links fail the build).
 - **Don’t** assume Vite, React Router, Tailwind, Biome, or Google Sheets pipelines — those belong to other projects, not this repo.
