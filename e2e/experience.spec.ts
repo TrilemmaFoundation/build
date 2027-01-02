@@ -218,14 +218,21 @@ test('a wide table scrolls inside the page and keeps its words intact', async ({
 
 test('links remain reachable with visible keyboard focus inside a scrolling table', async ({ page }) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/docs/playbook/frame/modern-data-stack');
-  const links = page.locator('.theme-doc-markdown table').getByRole('link');
+  await page.goto('/archetypes');
+  const table = page.locator('.theme-doc-markdown table');
+  const links = table.getByRole('link');
+  // Links that start past the right edge must be scrolled fully into view.
+  const offscreen = await links.evaluateAll((all) => all.map((el) => el.getBoundingClientRect().left >= el.closest('table')!.getBoundingClientRect().right));
+  expect(offscreen).toContain(true);
+  expect(await table.evaluate((el) => el.scrollLeft)).toBe(0);
   await links.first().focus();
   for (let index = 1; index < await links.count(); index++) {
     await page.keyboard.press('Tab');
     const link = links.nth(index);
     await expect(link).toBeFocused();
-    await expect(link).toBeInViewport({ratio: 1});
+    // A first-column link can stay partly scrolled out after the table has moved.
+    await expect(link).toBeInViewport(offscreen[index] ? {ratio: 1} : {});
+    if (offscreen[index]) expect(await table.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
     const outline = await link.evaluate((el) => {
       const style = getComputedStyle(el);
       return {width: parseFloat(style.outlineWidth), style: style.outlineStyle};
