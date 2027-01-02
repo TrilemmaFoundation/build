@@ -66,6 +66,7 @@
     "typescript": "^7.0.2"
   },
   "overrides": {
+    "parse5": "^8.1.1",
     "@docusaurus/core": {
       "tinypool": "^2.1.2"
     },
