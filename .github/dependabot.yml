@@ -14,12 +14,18 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@babel/preset-typescript"
         update-types: ["version-update:semver-major"]
-      # @types/node majors must match engines.node / .nvmrc (currently 22.x).
+      # @types/node majors must match engines.node / .nvmrc (currently 22).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # Move by hand, together with the exact playwright-core override in package.json.
       - dependency-name: "@playwright/test"
     groups:
+      docusaurus:
+        patterns: ["@docusaurus/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      jest:
+        patterns: ["jest", "jest-*", "babel-jest", "@types/jest"]
       production-dependencies:
         dependency-type: production
         update-types: ["minor", "patch"]
