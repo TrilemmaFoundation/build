@@ -35,11 +35,6 @@ function setupFixture(mission = frontmatter(validMission)) {
     JSON.stringify([{id: 'trilemma-foundation', name: 'Trilemma Foundation'}]),
   );
   writeFile(root, 'docs/human/intro/mission.md', mission);
-  writeFile(
-    root,
-    'docs/showcase/microproducts.md',
-    `${frontmatter(validMission)}\n| Name | Description | Availability | Links |\n`,
-  );
   writeFile(root, 'templates/playbook-module.mdx', frontmatter(validMission));
   writeFile(root, 'product-templates/example/product.yaml', 'id: ignored\n');
   return root;
@@ -354,81 +349,11 @@ describe('frontmatter parsing and validation', () => {
     );
   });
 
-  it('reports missing content roots and showcase contract drift', () => {
+  it('reports missing content roots', () => {
     hasError(
       validate(undefined, (root) => fs.rmSync(path.join(root, 'templates'), {recursive: true})),
       'templates directory does not exist',
     );
-    hasError(
-      validate(undefined, (root) => fs.rmSync(path.join(root, 'docs/showcase/microproducts.md'))),
-      'docs/showcase/microproducts.md: file is missing',
-    );
-    hasError(
-      validate(undefined, (root) =>
-        writeFile(root, 'docs/showcase/microproducts.md', frontmatter(validMission)),
-      ),
-      'table header must be exactly',
-    );
-    hasError(
-      validate(undefined, (root) =>
-        writeFile(
-          root,
-          'docs/showcase/microproducts.md',
-          `${frontmatter(validMission)}\n| Name | Description | Availability | Links | Extra |\n`,
-        ),
-      ),
-      'table header must be exactly',
-    );
-    hasError(
-      validate(undefined, (root) =>
-        writeFile(
-          root,
-          'docs/showcase/microproducts.md',
-          [
-            frontmatter(validMission),
-            '| Name | Description | Availability | Links | Extra |',
-            '| --- | --- | --- | --- | --- |',
-            '| Broken | row | Archived | https://example.com | x |',
-            '',
-            'Example of the required header:',
-            '| Name | Description | Availability | Links |',
-            '',
-          ].join('\n'),
-        ),
-      ),
-      'table header must be exactly',
-    );
-    assert.deepEqual(
-      validate(undefined, (root) =>
-        writeFile(
-          root,
-          'docs/showcase/microproducts.md',
-          [
-            frontmatter(validMission),
-            '| --- | --- | --- | --- |',
-            '| Name | Description | Availability | Links |',
-            '| --- | --- | --- | --- |',
-            '',
-          ].join('\n'),
-        ),
-      ),
-      [],
-    );
-  });
-
-  it('rejects obsolete, incomplete, and reordered showcase headers', () => {
-    for (const header of [
-      '| Name | Description | Team | Link |',
-      '| Name | Description | Availability | Link |',
-      '| Name | Availability | Description | Links |',
-    ]) {
-      hasError(
-        validate(undefined, (root) =>
-          writeFile(root, 'docs/showcase/microproducts.md', `${frontmatter(validMission)}\n${header}\n`),
-        ),
-        "table header must be exactly '| Name | Description | Availability | Links |'",
-      );
-    }
   });
 
   it('defaults to the repository root when no root argument is passed', () => {

@@ -118,12 +118,12 @@ describe('documentation contracts', () => {
     }
   });
 
-  it('does not cite products removed from the aligned Showcase on archetype pages', () => {
+  it('does not cite retired products on archetype pages', () => {
     for (const slug of archetypeSlugs()) {
       assert.doesNotMatch(
         read(`docs/archetypes/${slug}.md`),
         /OddsFox|HonestRoles|SurgRisk/,
-        `${slug} must not cite products removed from the Showcase`,
+        `${slug} must not cite retired products`,
       );
     }
   });

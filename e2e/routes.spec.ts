@@ -21,7 +21,7 @@ for (const path of routes) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect.poll(() => page.locator('img').evaluateAll(images => (images as HTMLImageElement[]).filter(img => img.complete && !img.naturalWidth).map(img => img.src))).toEqual([]);
       expect(errors).toEqual([]);
-      if (width === 390 || width === 1280) await page.screenshot({path: info.outputPath(`${width}px.png`), fullPage: path === '/showcase/'});
+      if (width === 390 || width === 1280) await page.screenshot({path: info.outputPath(`${width}px.png`)});
     }
   });
 }

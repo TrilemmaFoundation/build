@@ -91,7 +91,7 @@ test('Foundation symbol is linked, centered, and clear of header controls', asyn
 });
 
 test('each route renders one shared header and the tab order follows the header', async ({ page, browserName }) => {
-  for (const path of ['/', '/agents', '/docs/request-for-microproducts', '/templates', '/showcase']) {
+  for (const path of ['/', '/agents', '/docs/request-for-microproducts', '/templates']) {
     await page.goto(path);
     await expect(page.locator('header.foundation-header')).toHaveCount(1);
     await expect(page.locator('.foundation-footer')).toHaveCount(1);
@@ -104,17 +104,17 @@ test('each route renders one shared header and the tab order follows the header'
   const domOrder = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('header.foundation-header a[href], header.foundation-header button, header.foundation-header input')]
     .filter(node => node.getClientRects().length > 0 && !node.closest('[inert]'))
     .map(node => node.getAttribute('aria-label') ?? node.textContent?.trim() ?? node.tagName));
-  expect(domOrder).toEqual(['Build Trilemma', 'Humans', 'Agents', 'Trilemma Foundation home', 'Templates', 'Showcase', 'Search']);
+  expect(domOrder).toEqual(['Build Trilemma', 'Humans', 'Agents', 'Trilemma Foundation home', 'Templates', 'Search']);
 
   // WebKit on macOS does not tab to links by default, so the key presses run on the other engines.
   if (browserName !== 'webkit') {
     await page.getByRole('link', { name: 'Build Trilemma', exact: true }).focus();
     const order: string[] = [];
-    for (let index = 0; index < 6; index++) {
+    for (let index = 0; index < 5; index++) {
       await page.keyboard.press('Tab');
       order.push(await focusedName(page));
     }
-    expect(order).toEqual(['Humans', 'Agents', 'Trilemma Foundation home', 'Templates', 'Showcase', 'Search']);
+    expect(order).toEqual(['Humans', 'Agents', 'Trilemma Foundation home', 'Templates', 'Search']);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('link', { name: 'Build Trilemma', exact: true }).focus();

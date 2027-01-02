@@ -34,7 +34,7 @@ Config entry points: [`docusaurus.config.ts`](docusaurus.config.ts), [`sidebars.
 - **`/`** — Audience chooser (humans vs agents); implemented in [`src/pages/index.tsx`](src/pages/index.tsx)
 - **`/agents`** — Agent-facing docs island (`docs/agents`, `routeBasePath: agents`)
 - **Core docs** — Default docs plugin under `/docs/...` (request-for-microproducts, playbook, authors)
-- **Other doc islands** — `/showcase`, `/contribute`, `/templates`, `/archetypes`, `/standards` (see `docsIslandPlugins` in `docusaurus.config.ts`)
+- **Other doc islands** — `/contribute`, `/templates`, `/archetypes`, `/standards` (see `docsIslandPlugins` in `docusaurus.config.ts`)
 - **Custom pages** — e.g. [`src/pages/index.tsx`](src/pages/index.tsx)
 
 The shared Foundation header and footer come from the vendored design contract in [`src/design/`](src/design/README.md) (do not edit it; check with `npm run check:design`). The swizzled `src/theme/Navbar` renders `FoundationHeader` with this site's items, and `src/theme/Footer` renders `FoundationFooter`. Docusaurus's own navbar and drawer are not rendered.

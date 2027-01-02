@@ -7,7 +7,7 @@ body:
     attributes:
       label: Section
       description: Which section should this content live in?
-      placeholder: playbook | showcase | contribute | agents | templates | archetypes | standards
+      placeholder: playbook | contribute | agents | templates | archetypes | standards
     validations:
       required: true
   - type: textarea

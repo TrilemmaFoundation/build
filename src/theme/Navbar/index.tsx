@@ -10,7 +10,6 @@ const items: readonly FoundationHeaderItem[] = [
   { type: 'link', id: 'humans', label: 'Humans', href: '/docs/request-for-microproducts', activePaths: ['/docs'], placement: 'left' },
   { type: 'link', id: 'agents', label: 'Agents', href: '/agents', placement: 'left' },
   { type: 'link', id: 'templates', label: 'Templates', href: '/templates', placement: 'right' },
-  { type: 'link', id: 'showcase', label: 'Showcase', href: '/showcase', placement: 'right' },
 ];
 
 // The mobile menu is the only overlay, so the page and footer go inert while it is open.

@@ -23,12 +23,6 @@ const DOC_ISLAND_EDIT_URL = `${REPO_URL}/edit/main/`;
 
 const docsIslandPlugins = [
   {
-    id: 'showcase',
-    path: 'docs/showcase',
-    routeBasePath: 'showcase',
-    sidebarPath: false as const,
-  },
-  {
     id: 'contribute',
     path: 'docs/contribute',
     routeBasePath: 'contribute',

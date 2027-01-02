@@ -252,38 +252,6 @@ function validateFile(filePath, authorIds, root, errors) {
   errors.push(...fileErrors);
 }
 
-const SHOWCASE_TABLE_HEADER = '| Name | Description | Availability | Links |';
-
-function isMarkdownTableSeparator(line) {
-  const trimmed = line.trim();
-  return /^\|[\s:|-]+\|$/.test(trimmed) && trimmed.includes('-');
-}
-
-function firstMarkdownTableHeader(content) {
-  for (const line of content.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('|') && !isMarkdownTableSeparator(trimmed)) {
-      return trimmed;
-    }
-  }
-  return null;
-}
-
-function validateShowcaseTable(root, errors) {
-  const showcasePath = path.join(root, 'docs', 'showcase', 'microproducts.md');
-  if (!fs.existsSync(showcasePath)) {
-    errors.push('docs/showcase/microproducts.md: file is missing');
-    return;
-  }
-
-  const header = firstMarkdownTableHeader(fs.readFileSync(showcasePath, 'utf8'));
-  if (header !== SHOWCASE_TABLE_HEADER) {
-    errors.push(
-      `${showcasePath}: table header must be exactly '${SHOWCASE_TABLE_HEADER}'`,
-    );
-  }
-}
-
 export function collectFrontmatterErrors(
   root = path.resolve(import.meta.dirname, '..'),
 ) {
@@ -301,7 +269,6 @@ export function collectFrontmatterErrors(
     }
   }
 
-  validateShowcaseTable(root, errors);
   return errors;
 }
 

@@ -122,18 +122,7 @@ article:has(table) + .pagination-nav { max-width: min(100%, var(--tf-width-conte
   .theme-doc-markdown table :is(th,td):first-child { white-space: normal; }
   .theme-doc-markdown table :is(th,td):first-child a { white-space: nowrap; }
 }
-.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(1) { min-width: 8rem; }
-.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(2) { min-width: 12rem; }
-.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(3) { min-width: 9rem; white-space: nowrap; }
-.theme-doc-markdown .showcase-scroll-hint + table :is(th,td):nth-child(4) { min-width: 8rem; }
-.theme-doc-markdown .showcase-scroll-hint + table td a { display: inline-flex; align-items: center; min-height: 44px; }
-.theme-doc-markdown .showcase-scroll-hint + table td:nth-child(4) a { display: flex; width: fit-content; white-space: nowrap; }
 .main-wrapper input[type='search'] { font-size: 1rem; }
-.showcase-scroll-hint { display: none; font-size: 0.875rem; color: var(--tf-primary-navy); }
-/* Estimate until the table is measured; data-scrollable then decides. */
-@media (max-width:755px) { .showcase-scroll-hint { display: block; } }
-.showcase-scroll-hint:has(+ table[data-scrollable='true']) { display: block; }
-.showcase-scroll-hint:has(+ table[data-scrollable='false']) { display: none; }
 .theme-doc-markdown :is(pre, code) { font-family: var(--ifm-font-family-monospace); }
 .theme-doc-markdown pre { max-width: 100%; overflow-x: auto; }
 .theme-doc-markdown :is(img,svg) { max-width: 100%; }

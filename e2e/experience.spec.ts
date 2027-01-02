@@ -69,7 +69,7 @@ test('author websites announce a new tab and mirror links are visually distinct'
 });
 
 test('external Markdown links announce a new tab and preserve safe link handling', async ({ page }) => {
-  for (const path of ['/templates', '/contribute']) {
+  for (const path of ['/templates', '/docs/playbook/frame/data-licensing']) {
     await page.goto(path);
     const markdown = page.locator('.theme-doc-markdown');
     const external = markdown.locator('a[href^="https://"]');
@@ -124,7 +124,7 @@ test('Quality-First titles, subtitles, and sidebar labels agree across human and
   }
 });
 
-const families = ['/', '/docs/request-for-microproducts', '/agents', '/agents/request-for-microproducts', '/templates', '/archetypes', '/standards', '/contribute', '/showcase', '/authors/matt-faltyn', '/search?q=data', '/404'];
+const families = ['/', '/docs/request-for-microproducts', '/agents', '/agents/request-for-microproducts', '/templates', '/archetypes', '/standards', '/contribute', '/authors/matt-faltyn', '/search?q=data', '/404'];
 
 async function expectNoTargetPageHighlights(page: Page): Promise<void> {
   // Mark.js paints after a macrotask when highlightSearchTermsOnTargetPage is on.
@@ -165,7 +165,7 @@ for (const width of [320, 390, 768, 1023, 1024, 1280, 1536]) {
   });
 }
 
-const tablePages = ['/showcase', '/templates', '/archetypes', '/standards/folder-contract', '/docs/playbook/frame/modern-data-stack'];
+const tablePages = ['/templates', '/archetypes', '/standards/folder-contract', '/docs/playbook/frame/modern-data-stack'];
 
 function brokenLetterWords(tables: Element[]): string[] {
   const broken: string[] = [];
@@ -199,83 +199,26 @@ test('markdown tables keep letter-only words intact', async ({ page }) => {
   }
 });
 
-const showcaseProducts: {name: string; slug: string; availability: string; repo: string; action?: [string, string]}[] = [
-  {name: 'TitanSkies', slug: 'titanskies', availability: 'Live app', repo: 'titanskies', action: ['Live app', 'https://www.titanskies.com/']},
-  {name: 'HyperOptions', slug: 'hyperoptions', availability: 'Local workstation', repo: 'hyperoptions'},
-  {name: 'TravelCanary', slug: 'travelcanary', availability: 'Beta · live app', repo: 'travelcanary', action: ['Live app', 'https://travelcanary.org/']},
-  {name: 'HouseHunter', slug: 'househunter', availability: 'Alpha · source only', repo: 'househunter'},
-  {name: 'RockyRoad', slug: 'rockyroad', availability: 'Alpha · source only', repo: 'rockyroad'},
-  {name: 'StackingSats', slug: 'stackingsats', availability: 'Archived', repo: 'stacksats', action: ['Archive', 'https://stackingsats.org/']},
-];
-
-test('showcase preserves catalog order, availability, and safe destinations', async ({ page }) => {
-  await page.goto('/showcase');
-  const table = page.locator('.theme-doc-markdown table');
-  await expect(table.locator('th')).toHaveText(['Name', 'Description', 'Availability', 'Links']);
-  const rows = table.locator('tbody tr');
-  await expect(rows).toHaveCount(showcaseProducts.length);
-  await expect(rows.locator('td:first-child')).toHaveText(showcaseProducts.map(({name}) => name));
-  for (const [index, product] of showcaseProducts.entries()) {
-    const row = rows.nth(index);
-    const cells = row.locator('td');
-    await expect(cells).toHaveCount(4);
-    await expect(cells.nth(1)).not.toHaveText(/^\s*$/);
-    await expect(cells.nth(2)).toHaveText(product.availability);
-    await expect(cells.nth(0).getByRole('link')).toHaveAttribute('href', `https://data.trilemma.foundation/apps/${product.slug}`);
-    const actions = cells.nth(3).getByRole('link');
-    await expect(actions).toHaveText(product.action ? [product.action[0], 'Source'] : ['Source']);
-    if (product.action) await expect(actions.first()).toHaveAttribute('href', product.action[1]);
-    await expect(actions.last()).toHaveAttribute('href', `https://github.com/hypertrial/${product.repo}`);
-    for (const link of await row.getByRole('link').all()) {
-      await expect(link).toHaveAttribute('target', '_blank');
-      await expect(link).toHaveAttribute('rel', /(?:^|\s)noopener(?:\s|$)/);
-      await expect(link).toHaveAttribute('rel', /(?:^|\s)noreferrer(?:\s|$)/);
-      await expect(link).toHaveAccessibleName(new RegExp(product.name));
-      await expect(link).toHaveAccessibleName(/opens in a new tab/i);
-    }
-  }
-  await expect(page.locator('.theme-doc-markdown')).not.toContainText(/OddsFox|HonestRoles|SurgRisk/);
-
-  const response = await page.request.get('/llms-full.txt');
-  expect(response.ok()).toBe(true);
-  const llms = await response.text();
-  const showcase = llms.match(/\(docs\/showcase\/microproducts\.md\) =====\n([\s\S]*?)(?=\n\n=====|$)/)?.[1];
-  expect(showcase).toBeDefined();
-  for (const {name, slug} of showcaseProducts) {
-    expect(showcase).toContain(name);
-    expect(showcase).toContain(`https://data.trilemma.foundation/apps/${slug}`);
-  }
-  expect(showcase).not.toMatch(/OddsFox|HonestRoles|SurgRisk/);
-});
-
-test('showcase table keeps names, availability, and actions readable', async ({ page }) => {
+test('a wide table scrolls inside the page and keeps its words intact', async ({ page }) => {
   const table = page.locator('.theme-doc-markdown table');
   for (const width of [320, 390, 768, 1023, 1024, 1280, 1536]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/showcase');
+    await page.goto('/templates');
     await expect(page.locator('h1')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const layout = await table.evaluate((el) => {
-      const rows = [...(el as HTMLTableElement).rows];
-      const availability = rows[0]?.cells[2];
-      const range = document.createRange();
-      if (availability) range.selectNodeContents(availability);
-      return {
-        scrolls: el.scrollWidth > el.clientWidth + 1,
-        availabilityLines: availability ? range.getClientRects().length : 0,
-        overflowX: getComputedStyle(el).overflowX,
-      };
-    });
-    expect(layout.availabilityLines).toBe(1);
+    const layout = await table.evaluate((el) => ({
+      scrolls: el.scrollWidth > el.clientWidth + 1,
+      overflowX: getComputedStyle(el).overflowX,
+    }));
     expect(layout.overflowX).toBe('auto');
     if (width < 768) expect(layout.scrolls).toBe(true);
-    expect(await table.evaluateAll(brokenLetterWords), `showcase at ${width}px`).toEqual([]);
+    expect(await table.evaluateAll(brokenLetterWords), `templates at ${width}px`).toEqual([]);
   }
 });
 
-test('showcase links remain reachable with visible keyboard focus inside the scrolling table', async ({ page }) => {
+test('links remain reachable with visible keyboard focus inside a scrolling table', async ({ page }) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/showcase');
+  await page.goto('/docs/playbook/frame/modern-data-stack');
   const links = page.locator('.theme-doc-markdown table').getByRole('link');
   await links.first().focus();
   for (let index = 1; index < await links.count(); index++) {
@@ -300,7 +243,7 @@ test('light surfaces and primary hover remain accessible', async ({ page }) => {
   await primary.hover();
   await expect(primary).toHaveCSS('color', 'rgb(241, 241, 249)');
   await expect(primary).toHaveCSS('background-color', 'rgb(88, 88, 200)');
-  for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
+  for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/agents', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(result.violations, JSON.stringify(result.violations, null, 2)).toEqual([]);
@@ -396,16 +339,6 @@ test('search results can be selected with the keyboard', async ({ page }) => {
   await expectNoTargetPageHighlights(page);
 });
 
-test('HouseHunter is discoverable through local search on the Showcase', async ({ page }) => {
-  await page.goto('/search?q=HouseHunter');
-  const result = page.locator('section article h2 a').filter({hasText: 'Microproducts Showcase'});
-  await expect(result).toHaveCount(1);
-  await expect(result).toHaveAttribute('href', /\/showcase\/?$/);
-  await result.click();
-  await expect(page).toHaveURL(/\/showcase\/?$/);
-  await expect(page.locator('.theme-doc-markdown table')).toContainText('HouseHunter');
-});
-
 function expectNotArchetypePath(href: string): void {
   expect(new URL(href, 'http://127.0.0.1').pathname).not.toMatch(/^\/archetypes(?:\/|$)/);
 }
@@ -493,7 +426,7 @@ test('search clicks omit highlight params and leftover highlights stay unmarked'
 test('200% text reflows and reduced motion disables decorative movement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/showcase', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
+  for (const path of ['/', '/docs/request-for-microproducts', '/templates', '/search?q=data', '/docs/playbook/frame/modern-data-stack']) {
     await page.goto(path);
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -575,8 +508,8 @@ test('only local navigation is rendered and offsets track the actual header heig
       await expect(page.locator('.foundation-header-bar')).toHaveCount(1);
       await expect(header).not.toContainText(/Mentorship|Manifesto|Projects|Tournaments|Catalog|Playbook/);
       expect(await labels('.foundation-header .foundation-nav--primary a')).toEqual(['Humans', 'Agents']);
-      expect(await labels('.foundation-header .foundation-nav--actions > a')).toEqual(['Templates', 'Showcase']);
-      expect(await labels('#mobile-navigation .foundation-mobile-list a')).toEqual(['Humans', 'Agents', 'Templates', 'Showcase']);
+      expect(await labels('.foundation-header .foundation-nav--actions > a')).toEqual(['Templates']);
+      expect(await labels('#mobile-navigation .foundation-mobile-list a')).toEqual(['Humans', 'Agents', 'Templates']);
       const box = await header.boundingBox();
       expect(box!.y).toBe(0);
       if (width >= 1024) {
@@ -737,7 +670,7 @@ test('docs navigation follows the width when no resize event arrives', async ({ 
   await expect(page.locator('.theme-doc-toc-desktop')).toBeVisible();
 });
 
-test('tables keep both columns, scroll by keyboard, and hint only when they overflow', async ({ page }) => {
+test('tables keep both columns, and scroll by keyboard only when they overflow', async ({ page }) => {
   const table = page.locator('.theme-doc-markdown table').first();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/docs/playbook/frame/data-licensing');
@@ -745,10 +678,8 @@ test('tables keep both columns, scroll by keyboard, and hint only when they over
   await expect(licences).toHaveAttribute('data-scrollable', 'false');
   await expect(licences).not.toHaveAttribute('tabindex');
 
-  await page.goto('/showcase');
-  const hint = page.locator('.showcase-scroll-hint');
+  await page.goto('/templates');
   await expect(table).toHaveAttribute('tabindex', '0');
-  await expect(hint).toBeVisible();
   await table.focus();
   // WebKit can drop the first press while it settles focus.
   await expect.poll(async () => {
@@ -763,7 +694,7 @@ test('tables keep both columns, scroll by keyboard, and hint only when they over
 
   await page.setViewportSize({ width: 756, height: 900 });
   await expect(table).toHaveAttribute('data-scrollable', 'false');
-  await expect(hint).toBeHidden();
+  await expect(table).not.toHaveAttribute('tabindex');
 });
 
 test('large text fits author pages and scales the home title', async ({ page }) => {
@@ -917,7 +848,7 @@ test('Shift+Tab from open menu search results moves back without closing the men
   await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveCount(1);
   await search.press('Shift+Tab');
   const panel = page.locator('#mobile-navigation');
-  await expect(panel.getByRole('link', { name: 'Showcase', exact: true })).toBeFocused();
+  await expect(panel.getByRole('link', { name: 'Templates', exact: true })).toBeFocused();
   await expect(panel).toHaveAttribute('data-open', 'true');
   await expect(page).toHaveURL(/modern-data-stack\/?$/);
 });
