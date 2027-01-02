@@ -97,7 +97,11 @@
     "colord": "2.10.0",
     "joi": "17.13.9",
     "smol-toml": "1.9.1",
-    "follow-redirects": "1.16.2"
+    "follow-redirects": "1.16.2",
+    "glob": "^15.0.14",
+    "test-exclude": {
+      "glob": "^7.1.4"
+    }
   },
   "engines": {
     "node": "22.x"
